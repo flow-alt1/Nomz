@@ -500,6 +500,34 @@ footer .credit{color:#F2C46B;font-weight:600}
 .toast{position:fixed;z-index:70;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:var(--cocoa);color:var(--parchment);padding:12px 18px;border-radius:14px;font-size:15px;transition:.25s;pointer-events:none;max-width:calc(100% - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (min-width:901px){.toast{bottom:28px}}
+/* quick order */
+.hero{min-height:min(80vh,780px);padding-bottom:40px}
+@media (max-width:900px){.hero{min-height:0;padding-bottom:28px}.hero .stage{max-height:240px}}
+.quick{position:relative;z-index:3;padding:28px 0 26px;background:linear-gradient(180deg,var(--night,#250910),transparent)}
+.q-card{display:grid;grid-template-columns:1.15fr 1fr;gap:0;background:linear-gradient(160deg,#21090F,#140709);border:1px solid rgba(242,196,107,.28);border-radius:26px;overflow:hidden;box-shadow:0 30px 70px -30px #000}
+.q-today{padding:22px 24px;border-right:1px solid rgba(242,196,107,.16)}
+.q-today .q-lbl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--gold,#F2C46B)}
+.q-today .q-lbl em{font-style:normal;letter-spacing:.04em;text-transform:none;font-weight:600;color:var(--cocoa-soft,#BBA196)}
+.q-dish{display:grid;grid-template-columns:76px 1fr auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid rgba(242,196,107,.1)}
+.q-dish:first-of-type{border-top:0}
+.q-dish img{width:76px;height:76px;border-radius:16px;object-fit:cover;background:#2a1418}
+.q-dish h3{margin:0;font-size:18px;line-height:1.2;color:#FFF3E2}
+.q-dish .price{font-weight:700;font-size:15px}
+.q-dish .note{display:block;font-size:12.5px;color:var(--cocoa-soft,#BBA196)}
+.q-more{display:inline-block;margin-top:8px;font-size:14px;font-weight:700;color:var(--gold,#F2C46B);text-decoration:none}
+.q-find{padding:22px 24px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.q-find h2{font-size:clamp(24px,2.6vw,32px);margin:0}
+.q-search{flex:none;width:100%}
+.q-jump{display:flex;flex-wrap:wrap;gap:8px}
+.q-jump button,.q-jump a{flex:none;border:1.5px solid rgba(242,196,107,.3);background:transparent;color:#FFF3E2;border-radius:999px;padding:8px 15px;font:600 14px var(--body,inherit);cursor:pointer;text-decoration:none}
+.q-jump button:hover,.q-jump a:hover{background:var(--gold,#F2C46B);color:#1A0A0C;border-color:var(--gold,#F2C46B)}
+@media (max-width:900px){
+  .quick{padding:20px 0}
+  .q-card{grid-template-columns:1fr;border-radius:22px}
+  .q-today{border-right:0;border-bottom:1px solid rgba(242,196,107,.16);padding:18px}
+  .q-find{padding:18px}
+  .q-dish{grid-template-columns:64px 1fr auto}.q-dish img{width:64px;height:64px}.q-dish h3{font-size:16px}
+}
 </style>
 
 <style id="lux">
@@ -551,7 +579,7 @@ footer{background:#070203}
 
 /* ===== Signature scroll gallery (Scroll Gallery, soralabs) ===== */
 .sig{position:relative;background:#000}
-.sig-track{position:relative;height:calc(var(--sig-n,6) * 85svh + 60svh)}
+.sig-track{position:relative;height:calc(var(--sig-n,6) * 50svh + 50svh)}
 .sig-sticky{position:sticky;top:0;height:100svh;overflow:hidden}
 .sig-imgs,.sig-layer{position:absolute;inset:0}
 .sig-layer img{width:100%;height:100%;object-fit:cover;transform-origin:center;will-change:transform,mask-image;backface-visibility:hidden}
@@ -574,7 +602,7 @@ footer{background:#070203}
 .sig-hint::after{content:"";display:block;width:1px;height:28px;margin:8px auto 0;background:linear-gradient(#F2C46B,transparent);animation:hint 1.6s ease-in-out infinite}
 @keyframes hint{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 @media (max-width:900px){
-  .sig-track{height:calc(var(--sig-n,6) * 70svh + 50svh)}
+  .sig-track{height:calc(var(--sig-n,6) * 45svh + 40svh)}
   .sig-info{grid-template-columns:1fr;text-align:center;top:auto;bottom:70px;transform:none;gap:14px;padding:22px}
   .sig-prefix{display:flex;justify-content:center;align-items:center;gap:12px}
   .sig-prefix .eyebrow{margin:0}
@@ -675,7 +703,8 @@ footer{background:#070203}
       <span>Nomz Kitchen</span>
     </a>
     <nav aria-label="Main">
-      <a href="#weekly">Weekly menu</a>
+      <a href="#weekly">This week</a>
+      <a href="#menu">Full menu</a>
       <a href="#story">Our story</a>
       <a href="#contact">Catering</a>
       <a href="#hours">Hours</a>
@@ -718,8 +747,8 @@ footer{background:#070203}
         <h1 class="reveal-h1">A taste of home, <span class="saffron-text">cooked fresh</span> every day.</h1>
         <p>Authentic Persian home cooking from the family behind Nomz Truck. Saffron rice, slow-simmered stews and the recipes we grew up with, made with love in Northern Virginia.</p>
         <div class="ctas">
-          <a class="btn btn-gold shimmer" href="#weekly"><span>This week’s menu</span></a>
-          <a class="btn btn-line" href="#contact">Plan catering</a>
+          <a class="btn btn-gold shimmer" href="#order"><span>Order now</span></a>
+          <a class="btn btn-line" href="#menu">See full menu</a>
         </div>
       </div>
       <div class="stage" id="stage" aria-hidden="true" title="Tap to replay">
@@ -741,27 +770,26 @@ footer{background:#070203}
       </div>
     </div>
   </section>
+  <!-- ============ QUICK ORDER ============ -->
+  <section class="quick" id="order" aria-labelledby="quickT">
+    <div class="wrap">
+      <div class="q-card">
+        <div class="q-today" id="qToday"></div>
+        <div class="q-find">
+          <h2 id="quickT">What are you craving?</h2>
+          <label class="search q-search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="qq" type="search" enterkeyhint="search" placeholder="Search: stew, polo, saffron, salad…" aria-label="Search the menu">
+          </label>
+          <div class="q-jump" id="qJump"></div>
+        </div>
+      </div>
+    </div>
+  </section>
   <div class="marquee" aria-hidden="true">
     <div class="mq-row" id="mqA"></div>
     <div class="mq-row rev" id="mqB"></div>
   </div>
-
-  <!-- ============ SIGNATURE (scroll gallery) ============ -->
-  <section class="sig" id="signature" aria-label="Signature dishes">
-    <div class="sig-track" id="sigTrack">
-      <div class="sig-sticky">
-        <div class="sig-imgs" id="sigImgs"></div>
-        <div class="sig-shade"></div>
-        <div class="sig-info">
-          <div class="sig-prefix"><span class="eyebrow light">Signature dishes</span><b id="sigCount">01 / 06</b></div>
-          <div class="sig-title"><h2 id="sigTitle">&nbsp;</h2><p class="sig-sub" id="sigSub">&nbsp;</p></div>
-          <div class="sig-cta"><span class="sig-day" id="sigDay"></span><a class="btn btn-gold shimmer" href="#weekly"><span>Order this dish</span></a></div>
-        </div>
-        <div class="sig-dots" id="sigDots"></div>
-        <div class="sig-hint" aria-hidden="true">Scroll</div>
-      </div>
-    </div>
-  </section>
 
   <section class="weekly" id="weekly" aria-labelledby="weekT">
     <div class="wrap">
@@ -771,6 +799,25 @@ footer{background:#070203}
         <p class="lede">A different home-cooked favorite every day. Order today’s dish, or order ahead for later in the week.</p>
       </div>
       <div class="week" id="week"></div>
+    </div>
+  </section>
+
+  <!-- ============ MENU ============ -->
+  <section class="menu" id="menu" aria-labelledby="menuT">
+    <div class="wrap">
+      <div class="menu-head">
+        <div>
+          <span class="eyebrow">Everything we cook</span>
+          <h2 id="menuT">The full menu</h2>
+          <p class="lede">Add everything you'd like, then check out once.</p>
+        </div>
+        <label class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Search dishes or ingredients" aria-label="Search dishes or ingredients">
+        </label>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+      <div id="list"></div>
     </div>
   </section>
 
@@ -803,22 +850,20 @@ footer{background:#070203}
     </div>
   </section>
 
-  <!-- ============ MENU ============ -->
-  <section class="menu" id="menu" aria-labelledby="menuT">
-    <div class="wrap">
-      <div class="menu-head">
-        <div>
-          <span class="eyebrow">Everything we cook</span>
-          <h2 id="menuT">The full menu</h2>
-          <p class="lede">Add everything you'd like, then check out once.</p>
+  <!-- ============ SIGNATURE (scroll gallery) ============ -->
+  <section class="sig" id="signature" aria-label="Signature dishes">
+    <div class="sig-track" id="sigTrack">
+      <div class="sig-sticky">
+        <div class="sig-imgs" id="sigImgs"></div>
+        <div class="sig-shade"></div>
+        <div class="sig-info">
+          <div class="sig-prefix"><span class="eyebrow light">Signature dishes</span><b id="sigCount">01 / 06</b></div>
+          <div class="sig-title"><h2 id="sigTitle">&nbsp;</h2><p class="sig-sub" id="sigSub">&nbsp;</p></div>
+          <div class="sig-cta"><span class="sig-day" id="sigDay"></span><a class="btn btn-gold shimmer" href="#weekly"><span>Order now</span></a></div>
         </div>
-        <label class="search">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="q" type="search" placeholder="Search dishes or ingredients" aria-label="Search dishes or ingredients">
-        </label>
+        <div class="sig-dots" id="sigDots"></div>
+        <div class="sig-hint" aria-hidden="true">Scroll</div>
       </div>
-      <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
-      <div id="list"></div>
     </div>
   </section>
 
@@ -1280,7 +1325,44 @@ function renderWeekly(){
     }, 250);
   }
 }
-function renderAll(){ for (const k in dishCache) delete dishCache[k]; renderWeekly(); renderFavs(); renderMenu(); }
+function renderAll(){ for (const k in dishCache) delete dishCache[k]; renderWeekly(); renderFavs(); renderMenu(); renderQuick(); }
+
+/* Quick order panel: the next dish(es) you can get, search and category shortcuts */
+function renderQuick(){
+  const box = $("#qToday"); if (!box) return;
+  const d = orderWindow().days[0];
+  const refs = d != null ? (C.WEEKLY_MENU || {})[d] || [] : [];
+  const list = refs.map(findDish).filter(Boolean);
+  (C.WEEKLY_SPECIALS || []).filter(sp => sp.day === d).forEach(sp => { const x = findDish(sp.dish); if (x && !list.includes(x)) list.push(Object.assign({}, x, {_note: sp.note})); });
+  const n = list.length ? nextCook(list[0]) : null;
+  const when = d == null ? "" : n && n.i === 0 ? "Today" : n && n.i === 1 ? "Tomorrow" : WEEK_EN[d];
+  const sub = soldAllToday() ? "Today is sold out · order for " + (when || "later").toLowerCase()
+    : closedOn(0) ? "We're closed today · order for " + (when || "later").toLowerCase()
+    : n ? "Delivered " + (n.i === 0 ? "today" : n.i === 1 ? "tomorrow" : cookDate(n.i)) : "";
+  box.innerHTML = list.length ? `
+    <div class="q-lbl">${esc(when)}'s dish${list.length > 1 ? "es" : ""}<em>${esc(sub)}</em></div>
+    ${list.map(x => `<div class="q-dish">
+      ${x.image ? `<img src="${esc(x.image)}" alt="${esc(x.nameEn)}" loading="lazy">` : `<span></span>`}
+      <div><h3>${esc(String(x.nameEn).split("|")[0].trim())}</h3><span class="price">${money(x.price)}</span>${x._note ? `<span class="note">${esc(x._note)}</span>` : ""}</div>
+      ${control(byId(x.id) || x)}
+    </div>`).join("")}
+    <a class="q-more" href="#weekly">See the whole week →</a>`
+    : `<div class="q-lbl">Order ahead</div><p style="margin:0">Pick a dish from this week's menu and we'll deliver it on its day.</p><a class="q-more" href="#weekly">See this week →</a>`;
+  const jump = $("#qJump");
+  if (jump) jump.innerHTML = `<a href="#weekly">This week</a>` + cats().map(c => `<button type="button" data-qcat="${esc(c)}">${esc(c)}</button>`).join("");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-qcat]"); if (!b) return;
+  activeCat = b.dataset.qcat; $("#q").value = ""; buildChips(); renderMenu();
+  $("#menu").scrollIntoView({behavior: "smooth"});
+});
+(() => {
+  const qq = $("#qq"); if (!qq) return;
+  const go = jump => { $("#q").value = qq.value; activeCat = "All"; buildChips(); renderMenu(); if (jump) $("#menu").scrollIntoView({behavior: "smooth"}); };
+  let t; qq.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => go(false), 200); });
+  qq.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); go(true); qq.blur(); } });
+  qq.addEventListener("search", () => go(!!qq.value));
+})();
 $("#q").addEventListener("input", renderMenu);
 
 /* ---------------- Drawer ---------------- */
