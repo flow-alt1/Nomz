@@ -503,30 +503,37 @@ footer .credit{color:#F2C46B;font-weight:600}
 /* quick order */
 .hero{min-height:min(80vh,780px);padding-bottom:40px}
 @media (max-width:900px){.hero{min-height:0;padding-bottom:28px}.hero .stage{max-height:240px}}
-.quick{position:relative;z-index:3;padding:28px 0 26px;background:linear-gradient(180deg,var(--night,#250910),transparent)}
-.q-card{display:grid;grid-template-columns:1.15fr 1fr;gap:0;background:linear-gradient(160deg,#21090F,#140709);border:1px solid rgba(242,196,107,.28);border-radius:26px;overflow:hidden;box-shadow:0 30px 70px -30px #000}
-.q-today{padding:22px 24px;border-right:1px solid rgba(242,196,107,.16)}
-.q-today .q-lbl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--gold,#F2C46B)}
-.q-today .q-lbl em{font-style:normal;letter-spacing:.04em;text-transform:none;font-weight:600;color:var(--cocoa-soft,#BBA196)}
-.q-dish{display:grid;grid-template-columns:76px 1fr auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid rgba(242,196,107,.1)}
+.quick{position:relative;z-index:3;padding:0 0 30px}
+.q-card{display:grid;grid-template-columns:1fr 1fr;margin-top:-44px;background:#FFFCF6;border:1px solid #EBDCC4;border-radius:26px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(74,15,27,.45),0 2px 0 rgba(255,255,255,.8) inset}
+.q-today{padding:22px 24px;border-right:1px solid #EFE3D0}
+.q-today .q-lbl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#9A2A3C}
+.q-today .q-lbl em{font-style:normal;letter-spacing:.02em;text-transform:none;font-weight:600;color:#8A6E5F;font-size:13px}
+.q-dish{display:grid;grid-template-columns:80px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid #F1E6D5}
 .q-dish:first-of-type{border-top:0}
-.q-dish img{width:76px;height:76px;border-radius:16px;object-fit:cover;background:#2a1418}
-.q-dish h3{margin:0;font-size:18px;line-height:1.2;color:#FFF3E2}
-.q-dish .price{font-weight:700;font-size:15px}
-.q-dish .note{display:block;font-size:12.5px;color:var(--cocoa-soft,#BBA196)}
-.q-more{display:inline-block;margin-top:8px;font-size:14px;font-weight:700;color:var(--gold,#F2C46B);text-decoration:none}
-.q-find{padding:22px 24px;display:flex;flex-direction:column;justify-content:center;gap:14px}
-.q-find h2{font-size:clamp(24px,2.6vw,32px);margin:0}
-.q-search{flex:none;width:100%}
-.q-jump{display:flex;flex-wrap:wrap;gap:8px}
-.q-jump button,.q-jump a{flex:none;border:1.5px solid rgba(242,196,107,.3);background:transparent;color:#FFF3E2;border-radius:999px;padding:8px 15px;font:600 14px var(--body,inherit);cursor:pointer;text-decoration:none}
-.q-jump button:hover,.q-jump a:hover{background:var(--gold,#F2C46B);color:#1A0A0C;border-color:var(--gold,#F2C46B)}
+.q-dish img{width:80px;height:80px;border-radius:18px;object-fit:cover;background:#F1E6D5}
+.q-dish h3{margin:0;font-family:var(--display);font-weight:400;font-size:19px;line-height:1.2;color:#3B1A12}
+.q-dish .q-fa{display:block;text-align:left;font-size:15px;color:#7A5A4C;margin:1px 0 2px}
+.q-dish .price{font-weight:700;font-size:15px;color:#9A6A12}
+.q-dish .note{display:block;font-size:12.5px;color:#8A6E5F}
+.q-more{display:inline-block;margin-top:8px;font-size:14px;font-weight:700;color:#9A2A3C;text-decoration:none}
+.q-find{padding:22px 24px;background:linear-gradient(160deg,#FFF6E6,#FCEBD3)}
+.q-find h2{font-size:clamp(22px,2.2vw,28px);margin:0 0 14px;color:#3B1A12}
+.q-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.q-tile{position:relative;display:flex;align-items:flex-end;min-height:112px;padding:0;border:0;border-radius:18px;overflow:hidden;cursor:pointer;background:#E9D6BC;text-align:left;font:inherit;isolation:isolate;transition:transform .2s,box-shadow .2s}
+.q-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .5s}
+.q-tile::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(40,12,8,.82),rgba(40,12,8,.05) 65%)}
+.q-tile span{padding:10px 12px;color:#fff;line-height:1.2}
+.q-tile b{display:block;font-size:15px}
+.q-tile small{font-size:12px;opacity:.85}
+.q-tile:hover{transform:translateY(-2px);box-shadow:0 14px 26px -16px rgba(74,15,27,.6)}
+.q-tile:hover img{transform:scale(1.07)}
+.q-tile.side{outline:2px solid #E2AC45;outline-offset:-2px}
 @media (max-width:900px){
-  .quick{padding:20px 0}
-  .q-card{grid-template-columns:1fr;border-radius:22px}
-  .q-today{border-right:0;border-bottom:1px solid rgba(242,196,107,.16);padding:18px}
+  .q-card{grid-template-columns:1fr;border-radius:22px;margin-top:-26px}
+  .q-today{border-right:0;border-bottom:1px solid #EFE3D0;padding:18px}
   .q-find{padding:18px}
-  .q-dish{grid-template-columns:64px 1fr auto}.q-dish img{width:64px;height:64px}.q-dish h3{font-size:16px}
+  .q-tiles{grid-template-columns:repeat(2,1fr)}
+  .q-dish{grid-template-columns:66px 1fr auto}.q-dish img{width:66px;height:66px}.q-dish h3{font-size:17px}
 }
 </style>
 
@@ -691,6 +698,74 @@ footer{background:#070203}
   .sig-title h2,.sig-sub{transition:none}
 }
 </style>
+
+<style id="warm">
+/* ===== Warm saffron & cream theme: light sections, rich burgundy accents ===== */
+:root{
+  --parchment:#FBF3E6; --paper:#FFFCF6; --cocoa:#3B1A12; --cocoa-soft:#7A5A4C;
+  --line:#EBDCC4; --barberry:#8E2336; --night:#5A1424; --gold:#B8860B; --saffron:#D9A23A;
+  color-scheme:light;
+}
+body{background:var(--parchment);color:var(--cocoa)}
+h2{color:#4A0F1B}
+.eyebrow{color:#A0303F}
+.price,.dlv,.cat h3,.story-text .sign,.stat b,.hours tr.today td{color:#9A6A12}
+.hours tr.today td:first-child::after{background:#D9A23A;color:#2A140C}
+/* hero: warmer, brighter burgundy */
+.hero{background:radial-gradient(900px 600px at 78% 40%,#8E2336 0%,transparent 60%),radial-gradient(700px 500px at 10% 0%,#7A1C2E,transparent 70%),linear-gradient(160deg,#5A1424,#3E0C17)}
+.hero h2,.hero h1{color:#FFF6EA}
+.top.solid{background:color-mix(in srgb,#5A1424 95%,transparent)}
+.marquee{background:linear-gradient(90deg,#6E1A2B,#8E2336,#6E1A2B)}
+/* light sections */
+.weekly{background:radial-gradient(1000px 420px at 50% 0%,#FFF1D9,transparent 70%),var(--parchment)}
+.menu{background:var(--paper)}
+.favs{background:var(--parchment)}
+.bento-sec{background:linear-gradient(180deg,var(--parchment),#F6E7D0)}
+.story{background:linear-gradient(180deg,var(--paper),var(--parchment));border-color:var(--line)}
+.hours{background:var(--parchment)}
+.chip{background:#fff;border-color:var(--line);color:var(--cocoa)}
+.chip[aria-pressed="true"]{background:#8E2336;border-color:#8E2336;color:#fff}
+.chips{background:color-mix(in srgb,var(--paper) 92%,transparent)}
+.search input{background:#fff;color:var(--cocoa)}
+.step{background:#fff;box-shadow:inset 0 0 0 1.5px #E2AC45;color:var(--cocoa)}
+.line .step{background:#fff}
+.day{background:#fff;border-color:var(--line);box-shadow:0 14px 30px -24px rgba(74,15,27,.35)}
+.day header{background:linear-gradient(120deg,#7A1C2E,#A0303F)}
+.wbody h4{color:#3B1A12}
+.item{border-color:var(--line)}
+.btn-dark{background:#4A0F1B;color:#F7D58A}.btn-dark:hover{background:#2E0911}
+.stat{background:#fff}
+.drawer{background:var(--paper)}
+.toast{background:#4A0F1B;color:#FFF6EA}
+.shutnote{background:#FDECEC;border-color:#F0C2C2;color:#5A1424}
+.shutnote b{color:#9A2A3C}
+.freehint{background:#FFF4DC;border-color:#E2AC45;color:#5A3A12}
+/* bento cards */
+.b{background:#fff;border-color:var(--line);box-shadow:0 14px 30px -24px rgba(74,15,27,.35)}
+.b h3{color:#3B1A12}
+.b p{color:var(--cocoa-soft)}
+.b-ico,.b-link{color:#A0303F}
+.b.photo h3,.b.photo p{color:#FFF6EA}
+.b.gold h3,.b.gold p{color:#2A140C}
+.b .spot,.day .spot{background:radial-gradient(380px circle at var(--sx,50%) var(--sy,50%),rgba(217,162,58,.14),transparent 45%)}
+/* menu hover */
+@media (hover:hover) and (pointer:fine) and (min-width:901px){
+  .menu .item:hover{background:linear-gradient(90deg,#FFF1DC,transparent)}
+  .menu .item:hover h4{color:#8E2336}
+}
+.hover-prev{box-shadow:0 30px 60px -20px rgba(74,15,27,.5),0 0 0 1px rgba(217,162,58,.5)}
+.timeline{border-left-color:var(--line)}
+/* contact + footer: rich burgundy */
+.contact{background:radial-gradient(900px 500px at 15% 20%,#8E2336,transparent 70%),linear-gradient(160deg,#5A1424,#3E0C17)}
+.contact h2{color:#FFF6EA}
+.formcard{background:var(--paper);color:var(--cocoa);box-shadow:0 40px 80px -40px rgba(0,0,0,.6)}
+.tabs{background:var(--parchment)}
+.field input,.field select,.field textarea{background:#fff;color:var(--cocoa)}
+footer,.bigword{background:#3A0D17}
+/* gold headline words need a deeper gold on cream */
+.bento-sec .saffron-text,.bento-sec .saffron-text .w > i,.story .saffron-text,.story .saffron-text .w > i{background-image:linear-gradient(100deg,#A8741A 0%,#D9A23A 30%,#8E5F10 55%,#C48A22 80%,#A8741A 100%)}
+.story-text .sign{color:#8E2336}
+</style>
 </head>
 <body>
 
@@ -776,12 +851,8 @@ footer{background:#070203}
       <div class="q-card">
         <div class="q-today" id="qToday"></div>
         <div class="q-find">
-          <h2 id="quickT">What are you craving?</h2>
-          <label class="search q-search">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input id="qq" type="search" enterkeyhint="search" placeholder="Search: stew, polo, saffron, salad…" aria-label="Search the menu">
-          </label>
-          <div class="q-jump" id="qJump"></div>
+          <h2 id="quickT">Add something on the side</h2>
+          <div class="q-tiles" id="qJump"></div>
         </div>
       </div>
     </div>
@@ -1343,26 +1414,29 @@ function renderQuick(){
     <div class="q-lbl">${esc(when)}'s dish${list.length > 1 ? "es" : ""}<em>${esc(sub)}</em></div>
     ${list.map(x => `<div class="q-dish">
       ${x.image ? `<img src="${esc(x.image)}" alt="${esc(x.nameEn)}" loading="lazy">` : `<span></span>`}
-      <div><h3>${esc(String(x.nameEn).split("|")[0].trim())}</h3><span class="price">${money(x.price)}</span>${x._note ? `<span class="note">${esc(x._note)}</span>` : ""}</div>
+      <div><h3>${esc(String(x.nameEn).split("|")[0].trim())}</h3>${x.nameFa ? `<span class="fa q-fa" lang="fa" dir="rtl">${esc(x.nameFa)}</span>` : ""}<span class="price">${money(x.price)}</span>${x._note ? `<span class="note">${esc(x._note)}</span>` : ""}</div>
       ${control(byId(x.id) || x)}
     </div>`).join("")}
     <a class="q-more" href="#weekly">See the whole week →</a>`
     : `<div class="q-lbl">Order ahead</div><p style="margin:0">Pick a dish from this week's menu and we'll deliver it on its day.</p><a class="q-more" href="#weekly">See this week →</a>`;
   const jump = $("#qJump");
-  if (jump) jump.innerHTML = `<a href="#weekly">This week</a>` + cats().map(c => `<button type="button" data-qcat="${esc(c)}">${esc(c)}</button>`).join("");
+  if (jump){
+    // Photo shortcuts: sides and drinks first, then the other categories
+    const order = cats().slice().sort((a, b) => (catRank(b) >= 2) - (catRank(a) >= 2) || catRank(a) - catRank(b));
+    jump.innerHTML = order.map(c => {
+      const inCat = MENU.filter(x => (x.category || "Menu") === c);
+      const pic = (inCat.find(x => x.image && x.featured) || inCat.find(x => x.image) || {}).image;
+      return `<button type="button" class="q-tile${catRank(c) >= 2 ? " side" : ""}" data-qcat="${esc(c)}">
+        ${pic ? `<img src="${esc(pic)}" alt="" loading="lazy">` : ""}<span><b>${esc(c)}</b><small>${inCat.length} ${inCat.length === 1 ? "item" : "items"}</small></span></button>`;
+    }).join("");
+  }
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-qcat]"); if (!b) return;
   activeCat = b.dataset.qcat; $("#q").value = ""; buildChips(); renderMenu();
   $("#menu").scrollIntoView({behavior: "smooth"});
 });
-(() => {
-  const qq = $("#qq"); if (!qq) return;
-  const go = jump => { $("#q").value = qq.value; activeCat = "All"; buildChips(); renderMenu(); if (jump) $("#menu").scrollIntoView({behavior: "smooth"}); };
-  let t; qq.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => go(false), 200); });
-  qq.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); go(true); qq.blur(); } });
-  qq.addEventListener("search", () => go(!!qq.value));
-})();
+
 $("#q").addEventListener("input", renderMenu);
 
 /* ---------------- Drawer ---------------- */
