@@ -53,6 +53,34 @@ main{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
 .tag.star{background:color-mix(in srgb,var(--saffron) 25%,transparent)}
 .acts{display:flex;gap:8px}
 .acts .btn{padding:8px 14px;font-size:14px}
+/* kitchen status */
+.ks{display:grid;gap:14px;margin-bottom:34px}
+.kcard{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.kcard h3{margin:0 0 4px;font-size:19px}
+.kcard>p{margin:0 0 14px;color:var(--soft);font-size:14px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--line)}
+.sw:first-of-type{border-top:0}
+.sw b{font-weight:600}.sw small{display:block;color:var(--soft);font-size:13px}
+.sw.big b{font-size:17px}
+.tg{position:relative;flex:none;width:56px;height:32px;border-radius:999px;border:0;background:var(--line);cursor:pointer;transition:background .2s}
+.tg::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .2s}
+.tg[aria-checked="true"]{background:var(--ribbon)}.tg[aria-checked="true"]::after{transform:translateX(24px)}
+.tg[disabled]{opacity:.5}
+.live{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--leaf) 20%,transparent);color:var(--leaf);margin-left:8px;vertical-align:3px}
+.live.off{background:color-mix(in srgb,var(--ribbon) 16%,transparent);color:var(--ribbon)}
+.dishes.dim{opacity:.45;pointer-events:none}
+.cadd{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:end}
+.cadd input{width:100%}
+.clist{display:grid;gap:6px;margin-top:12px}
+.crow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--parchment)}
+.crow small{color:var(--soft)}
+.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kin{font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--parchment);color:var(--cocoa);box-sizing:border-box}
+.kl{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--soft)}
+.kl.wide{grid-column:1/-1}
+.kl input.kin{width:100%;min-width:0}
+#ks [hidden]{display:none!important}
+@media (max-width:560px){.cadd{grid-template-columns:1fr}}
 @media (max-width:620px){.row{grid-template-columns:56px 1fr}.row img{width:56px;height:56px}.acts{grid-column:1/-1}.acts .btn{flex:1}}
 
 /* editor */
@@ -99,6 +127,7 @@ header h1{white-space:nowrap}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js"></script>
+<script src="menu.js"></script>
 <script>
 (() => {
 const C = window.NOMZ, root = document.getElementById("root");
@@ -150,6 +179,8 @@ async function boot(){
       <a class="hbtn" href="index.html" target="_blank">View site</a>
       <button class="hbtn plain" id="out">Log out</button></div></header>
     <main>
+      <div class="bar"><div><h2 style="font-size:30px">Kitchen status</h2><p>Stop orders when food runs out, close days, and set delivery fees. Changes show on the website right away.</p></div></div>
+      <div class="ks" id="ks"><div class="kcard"><p style="margin:0">Loading…</p></div></div>
       <div class="bar"><div><h2 style="font-size:30px">Dishes</h2><p id="sum">Loading…</p></div>
         <button class="btn red" id="addBtn">+ Add a dish</button></div>
       <div class="list" id="list"></div>
@@ -160,6 +191,139 @@ async function boot(){
   document.getElementById("addBtn").onclick = () => openEditor(null);
   document.getElementById("scrim").onclick = closeEditor;
   await load();
+  loadStatus();
+}
+
+/* ---------------- Kitchen status (sold out, closed days, delivery) ---------------- */
+let ks = null;                    // {status:{today, soldOut:{all,items}, closed:[]}, delivery:{...}}
+const WEEK = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const normName = v => String(v || "").split("|")[0].toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const niceDate = d => { const x = new Date(d + "T12:00:00"); return isNaN(x) ? d : x.toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric", year:"numeric"}); };
+// Same matching the website uses, so the switches line up with the dishes customers see
+function dishFor(ref){
+  const live = items.filter(x => x.available), DEF = window.NOMZ_DEFAULT_MENU || [], n = normName(ref);
+  const def = DEF.find(x => x.id === ref) || DEF.find(x => normName(x.nameEn) === n);
+  let hit = live.find(x => x.id === ref) || (def && live.find(x => x.id === def.id))
+    || live.find(x => normName(x.nameEn) === n)
+    || live.find(x => normName(x.nameEn).startsWith(n) || n.startsWith(normName(x.nameEn)));
+  if (!hit){
+    const words = n.split(" ").filter(w => w.length > 2 && !["with","and","the"].includes(w));
+    let best = null, bestScore = 0;
+    live.forEach(x => {
+      const xs = " " + normName(x.nameEn) + " ";
+      if (words[0] && !xs.includes(" " + words[0] + " ")) return;
+      const sc = words.filter(w => xs.includes(" " + w + " ")).length / (words.length || 1);
+      if (sc > bestScore){ best = x; bestScore = sc; }
+    });
+    if (bestScore >= 1) hit = best;
+  }
+  return hit || def || null;
+}
+function todaysDishes(){
+  const wd = new Date(ks.status.today + "T12:00:00").getDay(), out = [];
+  const add = (ref, note) => { const x = dishFor(ref); if (x && !out.some(o => o.id === x.id)) out.push({id: x.id, name: String(x.nameEn).split("|")[0].trim(), note}); };
+  (C.WEEKLY_MENU && C.WEEKLY_MENU[wd] || []).forEach(r => add(r));
+  (C.WEEKLY_SPECIALS || []).filter(sp => sp.day === wd).forEach(sp => add(sp.dish, sp.note));
+  return {wd, list: out};
+}
+async function loadStatus(){
+  try { ks = await api("getStatus"); renderStatus(); }
+  catch(err){ document.getElementById("ks").innerHTML = `<div class="kcard"><p style="margin:0">Couldn't load kitchen status: ${esc(err.message)}. If you just updated the site, paste the new Code.gs and deploy a new version.</p></div>`; }
+}
+async function saveStatus(patch, okMsg){
+  document.querySelectorAll("#ks button, #ks input").forEach(b => b.disabled = true);
+  try { ks = await api("saveStatus", patch); toast(okMsg); }
+  catch(err){ toast(err.message); }
+  renderStatus();
+}
+function renderStatus(){
+  const box = document.getElementById("ks"); if (!box || !ks) return;
+  const st = ks.status, dl = ks.delivery, {wd, list} = todaysDishes();
+  const closedToday = st.closed.find(c => c.date === st.today);
+  const anyOut = st.soldOut.all || st.soldOut.items.length;
+  const tg = (attrs, on, label) => `<button type="button" class="tg" role="switch" aria-checked="${!!on}" aria-label="${esc(label)}" ${attrs}></button>`;
+  box.innerHTML = `
+    <section class="kcard">
+      <h3>Today · ${esc(niceDate(st.today))} ${closedToday ? `<span class="live off">Closed</span>` : st.soldOut.all ? `<span class="live off">Sold out</span>` : `<span class="live">Taking orders</span>`}</h3>
+      <p>Switch ON when the food runs out. Customers see "Sold out" and can't order for today. Everything resets by itself tomorrow morning.</p>
+      <div class="sw big"><div><b>Sold out for today</b><small>Stops every order for today. People can still order for the coming days.</small></div>
+        ${tg('data-soall', st.soldOut.all, "Sold out for today")}</div>
+      ${list.length ? `<div class="dishes ${st.soldOut.all ? "dim" : ""}">
+        <p style="margin:12px 0 2px;font-size:14px;color:var(--soft)">Or only some of ${WEEK[wd]}'s dishes:</p>
+        ${list.map(d => `<div class="sw"><div><b>${esc(d.name)}</b>${d.note ? `<small>${esc(d.note)}</small>` : ""}</div>
+          ${tg(`data-soitem="${esc(d.id)}"`, st.soldOut.items.includes(d.id), d.name + " sold out")}</div>`).join("")}
+      </div>` : `<p style="margin:10px 0 0;font-size:14px;color:var(--soft)">No weekly dishes are scheduled for ${WEEK[wd]}.</p>`}
+      ${anyOut ? `<p style="margin:12px 0 0"><button class="btn ghost" type="button" data-soclear>Turn everything back on</button></p>` : ""}
+    </section>
+
+    <section class="kcard">
+      <h3>Closed days & holidays</h3>
+      <p>Pick the dates the kitchen is closed. The website won't take orders for those days and shows the reason you type.</p>
+      <form class="cadd" id="cf">
+        <label class="kl">Date<input class="kin" type="date" id="cDate" min="${esc(st.today)}" required></label>
+        <label class="kl">Reason shown to customers (optional)<input class="kin" id="cNote" maxlength="60" placeholder="Nowruz holiday"></label>
+        <button class="btn red" type="submit">Close this day</button>
+      </form>
+      <label class="kl" style="margin-top:8px;display:flex;align-items:center;gap:8px;font-weight:400"><input type="checkbox" id="cRange"> Close a range of days</label>
+      <label class="kl" id="cToWrap" hidden style="margin-top:6px;max-width:240px">Last closed day<input class="kin" type="date" id="cTo" min="${esc(st.today)}"></label>
+      <div class="clist">${st.closed.length ? st.closed.map(c => `
+        <div class="crow"><div><b>${esc(niceDate(c.date))}</b>${c.date === st.today ? ` <span class="live off">Today</span>` : ""}${c.note ? `<br><small>${esc(c.note)}</small>` : ""}</div>
+          <button class="btn danger" type="button" data-copen="${esc(c.date)}" style="padding:7px 14px;font-size:14px">Reopen</button></div>`).join("")
+        : `<p style="margin:0;color:var(--soft);font-size:14px">No closed days coming up. Sundays are already closed every week.</p>`}</div>
+    </section>
+
+    <section class="kcard">
+      <h3>Delivery fee</h3>
+      <p>Free delivery within ${esc(dl.freeMiles)} miles. Farther away, customers pay a fee per extra mile — unless the order has ${esc(dl.freeMeals)} or more meals (sodas, salads and sides don't count), then delivery is free.</p>
+      <form class="dg" id="df">
+        <label class="kl wide">Kitchen address (distance is measured from here)<input class="kin" name="origin" value="${esc(dl.origin)}" placeholder="123 Main St, Chantilly, VA 20152"></label>
+        <label class="kl">Free within (miles)<input class="kin" name="freeMiles" type="number" min="0" step="0.5" value="${esc(dl.freeMiles)}" required></label>
+        <label class="kl">Price per extra mile ($)<input class="kin" name="perMile" type="number" min="0" step="0.25" value="${esc(dl.perMile)}" required></label>
+        <label class="kl">Free delivery from (meals)<input class="kin" name="freeMeals" type="number" min="0" step="1" value="${esc(dl.freeMeals)}" required></label>
+        <label class="kl">Farthest delivery (miles)<input class="kin" name="maxMiles" type="number" min="1" step="1" value="${esc(dl.maxMiles)}" required></label>
+        <label class="kl">Extra flat fee past ${esc(dl.freeMiles)} mi ($)<input class="kin" name="base" type="number" min="0" step="0.5" value="${esc(dl.base)}" required></label>
+        <div class="kl wide"><span id="dEx" style="font-weight:400">${feeExample(dl)}</span></div>
+        ${dl.origin ? "" : `<p class="err kl wide" style="margin:0">Add the kitchen address — without it nobody is charged a delivery fee.</p>`}
+        <div class="kl wide"><button class="btn red" type="submit" style="justify-self:start">Save delivery settings</button></div>
+      </form>
+    </section>`;
+
+  box.querySelector("[data-soall]").onclick = () => saveStatus({soldOut: {all: !st.soldOut.all, items: st.soldOut.items}},
+    st.soldOut.all ? "Orders for today are back on" : "Sold out — no more orders for today");
+  box.querySelectorAll("[data-soitem]").forEach(b => b.onclick = () => {
+    const id = b.dataset.soitem, on = st.soldOut.items.includes(id);
+    saveStatus({soldOut: {all: st.soldOut.all, items: on ? st.soldOut.items.filter(x => x !== id) : st.soldOut.items.concat(id)}},
+      on ? "Back on the menu for today" : "Marked sold out for today");
+  });
+  const clr = box.querySelector("[data-soclear]");
+  if (clr) clr.onclick = () => saveStatus({soldOut: {all: false, items: []}}, "Everything is back on for today");
+  box.querySelectorAll("[data-copen]").forEach(b => b.onclick = () =>
+    saveStatus({closed: st.closed.filter(c => c.date !== b.dataset.copen)}, "Day reopened"));
+  const range = box.querySelector("#cRange"), toWrap = box.querySelector("#cToWrap");
+  range.onchange = () => { toWrap.hidden = !range.checked; };
+  box.querySelector("#cf").onsubmit = e => {
+    e.preventDefault();
+    const from = box.querySelector("#cDate").value, note = box.querySelector("#cNote").value.trim();
+    let to = range.checked ? box.querySelector("#cTo").value || from : from;
+    if (!from) return;
+    if (to < from) to = from;
+    const days = [];
+    for (let d = new Date(from + "T12:00:00"); d.toISOString().slice(0,10) <= to && days.length < 60; d.setDate(d.getDate() + 1))
+      days.push(d.toISOString().slice(0,10));
+    const keep = st.closed.filter(c => !days.includes(c.date));
+    saveStatus({closed: keep.concat(days.map(date => ({date, note})))}, days.length > 1 ? `Closed ${days.length} days` : "Day closed");
+  };
+  const df = box.querySelector("#df");
+  df.oninput = () => { box.querySelector("#dEx").innerHTML = feeExample(Object.fromEntries(new FormData(df))); };
+  df.onsubmit = e => {
+    e.preventDefault();
+    saveStatus({delivery: Object.fromEntries(new FormData(df))}, "Delivery settings saved");
+  };
+}
+function feeExample(d){
+  const free = Number(d.freeMiles) || 0, per = Number(d.perMile) || 0, base = Number(d.base) || 0, meals = Number(d.freeMeals) || 0;
+  const at = free + 4, fee = base + Math.ceil(4 * per);
+  return `Example: an order ${at} miles away pays <b>${money(fee)}</b> delivery` + (meals ? `, or <b>$0</b> with ${meals}+ meals.` : ".");
 }
 
 async function load(){
