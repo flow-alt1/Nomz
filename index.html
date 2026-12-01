@@ -1227,9 +1227,10 @@ function cardOffset(d){
 }
 function weekControl(x, d){
   if (d != null){
-    const i = cardOffset(d), c = closedOn(i);
-    if (c) return `<span class="soldout closed">Closed</span>`;
-    if (i === 0 && soldToday(x)) return `<span class="soldout">Sold out</span>`;
+    const i = cardOffset(d), isToday = d === dayNow();
+    if (closedOn(i) || (isToday && closedOn(0))) return `<span class="soldout closed">Closed</span>`;
+    // The card labeled "Today" always shows today's sold-out state, even after closing time
+    if (isToday && soldToday(x)) return `<span class="soldout">Sold out</span>`;
   }
   return control(x);
 }
@@ -1255,7 +1256,7 @@ function renderWeekly(){
           <div class="wrow"><span class="price">${money(x.price)}</span>${weekControl(x, d)}</div>
         </div>
       </div>`;
-    const off = cardOffset(d), shut = closedOn(off), out = off === 0 && soldAllToday();
+    const isToday = d === dayNow(), off = isToday && closedOn(0) ? 0 : cardOffset(d), shut = closedOn(off), out = isToday && soldAllToday();
     return `<article class="day${d === focus ? " focus" : ""} open${shut || out ? " shut" : ""}" data-day="${d}">
       <header><div><b>${WEEK_EN[d]}</b><span class="fa">${WEEK_FA[d]}</span></div>${label ? `<span class="today">${label}</span>` : ""}</header>
       ${shut ? `<div class="shutnote"><b>Kitchen closed ${esc(cookDate(off))}</b>${shut.note ? `<span>${esc(shut.note)}</span>` : ""}<span>Dishes you add now will come the next time they're cooked.</span></div>`
