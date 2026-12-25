@@ -762,6 +762,15 @@ h2{color:#4A0F1B}
 .tabs{background:var(--parchment)}
 .field input,.field select,.field textarea{background:#fff;color:var(--cocoa)}
 footer,.bigword{background:#3A0D17}
+/* favorites: shade sits under the text, light text, clear Add button */
+.fav::after,.fav.tilt::after{z-index:0!important;opacity:1!important;background:linear-gradient(to top,rgba(24,8,5,.92) 0%,rgba(24,8,5,.6) 32%,rgba(24,8,5,.12) 58%,transparent 72%)!important}
+.fav .body{z-index:2}
+.fav h3{color:#FFF8EE;text-shadow:0 2px 12px rgba(0,0,0,.55)}
+.fav .fa{color:#F3E3D3;opacity:1;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.fav .price{color:#FFD98A;font-size:20px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.fav .add{background:linear-gradient(135deg,#FFE3A0,#E2AC45);color:#2A140C;font-weight:800;padding:10px 22px;box-shadow:0 6px 18px -6px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.25)}
+.fav .add:hover{background:linear-gradient(135deg,#FFF0C8,#F0BD55)}
+.fav .step{background:#FFE3A0;color:#2A140C;box-shadow:0 6px 18px -6px rgba(0,0,0,.6)}
 /* gold headline words need a deeper gold on cream */
 .bento-sec .saffron-text,.bento-sec .saffron-text .w > i,.story .saffron-text,.story .saffron-text .w > i{background-image:linear-gradient(100deg,#A8741A 0%,#D9A23A 30%,#8E5F10 55%,#C48A22 80%,#A8741A 100%)}
 .story-text .sign{color:#8E2336}
