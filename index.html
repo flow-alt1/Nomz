@@ -771,6 +771,16 @@ footer,.bigword{background:#3A0D17}
 .fav .add{background:linear-gradient(135deg,#FFE3A0,#E2AC45);color:#2A140C;font-weight:800;padding:10px 22px;box-shadow:0 6px 18px -6px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.25)}
 .fav .add:hover{background:linear-gradient(135deg,#FFF0C8,#F0BD55)}
 .fav .step{background:#FFE3A0;color:#2A140C;box-shadow:0 6px 18px -6px rgba(0,0,0,.6)}
+.day-alert{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 0 14px;padding:14px 18px 14px 50px;border-radius:16px;position:relative;
+  background:#FDECEC;border:1.5px solid #E7A9A9;color:#5A1424;font-size:15px;line-height:1.45;box-shadow:0 10px 24px -18px rgba(90,20,36,.6)}
+.day-alert::before{content:"";position:absolute;left:16px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:#B3242F;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11'/%3E%3C/svg%3E");box-shadow:inset 0 0 0 0 #fff}
+.day-alert::after{content:"!";position:absolute;left:16px;top:50%;width:22px;margin-top:-11px;line-height:22px;text-align:center;color:#fff;font-weight:900;font-size:14px}
+.day-alert b{font-size:16px;color:#8E1F2E}
+.quick .day-alert{margin-top:-44px;z-index:3}
+.quick .day-alert:not([hidden]) + .q-card{margin-top:0}
+@media (max-width:900px){.quick .day-alert{margin-top:-26px}}
+.day-alert.in-cart{margin:4px 0 12px;font-size:14px}.day-alert.in-cart b{font-size:15px}
 /* gold headline words need a deeper gold on cream */
 .bento-sec .saffron-text,.bento-sec .saffron-text .w > i,.story .saffron-text,.story .saffron-text .w > i{background-image:linear-gradient(100deg,#A8741A 0%,#D9A23A 30%,#8E5F10 55%,#C48A22 80%,#A8741A 100%)}
 .story-text .sign{color:#8E2336}
@@ -857,6 +867,7 @@ footer,.bigword{background:#3A0D17}
   <!-- ============ QUICK ORDER ============ -->
   <section class="quick" id="order" aria-labelledby="quickT">
     <div class="wrap">
+      <div class="day-alert" id="dayAlert" role="status" hidden></div>
       <div class="q-card">
         <div class="q-today" id="qToday"></div>
         <div class="q-find">
@@ -1407,8 +1418,24 @@ function renderWeekly(){
 }
 function renderAll(){ for (const k in dishCache) delete dishCache[k]; renderWeekly(); renderFavs(); renderMenu(); renderQuick(); }
 
+/* Closed / sold-out message for today, shown above the order box and in the cart */
+function todayAlert(){
+  const shut = closedOn(0), H = (C.HOURS || {})[dayNow()];
+  let hr = 0; try { hr = nowInTz().hour; } catch(e){}
+  if (!shut && !(soldAllToday() && H && hr < H[1])) return "";
+  let next = "";
+  for (let i = 1; i < 22; i++){ if (dayOpen(i)){ next = i === 1 ? "tomorrow, " + cookDate(1) : cookDate(i); break; } }
+  const head = shut ? `We're closed today${shut.note ? ` for ${shut.note}` : ""}.` : "We're sold out for today. Thank you!";
+  return `<b>${esc(head)}</b> <span>No orders for today. Orders placed now are delivered ${esc(next || "on our next open day")}.</span>`;
+}
+function renderAlert(){
+  const el = $("#dayAlert"); if (!el) return;
+  const html = todayAlert(); el.hidden = !html; el.innerHTML = html;
+}
+
 /* Quick order panel: the next dish(es) you can get, search and category shortcuts */
 function renderQuick(){
+  renderAlert();
   const box = $("#qToday"); if (!box) return;
   const d = orderWindow().days[0];
   const refs = d != null ? (C.WEEKLY_MENU || {})[d] || [] : [];
@@ -1416,8 +1443,8 @@ function renderQuick(){
   (C.WEEKLY_SPECIALS || []).filter(sp => sp.day === d).forEach(sp => { const x = findDish(sp.dish); if (x && !list.includes(x)) list.push(Object.assign({}, x, {_note: sp.note})); });
   const n = list.length ? nextCook(list[0]) : null;
   const when = d == null ? "" : n && n.i === 0 ? "Today" : n && n.i === 1 ? "Tomorrow" : WEEK_EN[d];
-  const sub = soldAllToday() ? "Today is sold out · order for " + (when || "later").toLowerCase()
-    : closedOn(0) ? "We're closed today · order for " + (when || "later").toLowerCase()
+  const sub = soldAllToday() ? "Sold out today · order for " + (when || "later").toLowerCase()
+    : closedOn(0) ? `Closed today${closedOn(0).note ? " (" + closedOn(0).note + ")" : ""} · order for ` + (when || "later").toLowerCase()
     : n ? "Delivered " + (n.i === 0 ? "today" : n.i === 1 ? "tomorrow" : cookDate(n.i)) : "";
   box.innerHTML = list.length ? `
     <div class="q-lbl">${esc(when)}'s dish${list.length > 1 ? "es" : ""}<em>${esc(sub)}</em></div>
@@ -1486,7 +1513,8 @@ function renderCart(){
     return;
   }
 
-  body.innerHTML = lines.map(({item:x, q}) => `
+  const alertHtml = todayAlert();
+  body.innerHTML = (alertHtml ? `<div class="day-alert in-cart">${alertHtml}</div>` : "") + lines.map(({item:x, q}) => `
     <div class="line">
       ${x.image ? `<img src="${esc(x.image)}" alt="">` : `<span></span>`}
       <div><h4>${esc(x.nameEn)}</h4><small>${money(x.price)}${x.price !== "" ? " each" : ""}${(() => { const n = nextCook(x); return n && n.i > 0 ? `<br><b class="dlv">Will be delivered ${esc(whenLabel(n))}</b>` : ""; })()}</small></div>
