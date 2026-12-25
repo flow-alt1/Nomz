@@ -450,6 +450,8 @@ function openEditor(it){
       const dup = items.find(x => x.id === d.id);
       if (isNew && dup) fail(`“${dup.nameEn}” is already on the website. Saving will update it.`);
       ["url","nameEn","nameFa","description","ingredients","allergens","image"].forEach(k => { if (d[k]) f.elements[k].value = d[k]; });
+      if (d.price != null && f.elements.price && !f.elements.price.value) f.elements.price.value = d.price;
+      if (d.category && f.elements.category && !f.elements.category.value) f.elements.category.value = d.category;
       document.getElementById("pv").src = d.image || "";
       if (!f.elements.price.value) f.elements.price.focus();
       toast("Details filled in from Square");
