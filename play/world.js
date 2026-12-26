@@ -76,7 +76,7 @@ export function groundMat(o,detail,roof){
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform sampler2D nt,gt;float gH=0.,gR=1.,gF=0.;').replace('#include <map_fragment>',`#include <map_fragment>
     {vec3 c=diffuseColor.rgb;float l=dot(c,vec3(.3,.6,.1));${roof?'c=mix(vec3(l),c,.8)*.8;':`
     float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),sat=(mx-mn)/(mx+.001);
-    ${detail?'':'c*=mix(1.,.36,smoothstep(.16,.075,sat)*smoothstep(.16,.24,l)*(1.-smoothstep(.62,.8,l)));'}
+    ${detail?'':'c*=mix(1.,.36,(1.-smoothstep(.075,.16,sat))*smoothstep(.16,.24,l)*(1.-smoothstep(.62,.8,l)));'}
     float gn=smoothstep(-.004,.02,c.g-c.b*1.12)*smoothstep(.0,.03,sat)*step(c.r,c.g*1.35);
     vec3 win=mix(vec3(l)*vec3(1.24,1.06,.62),c,.35);c=mix(c,win*.86,gn*${detail?'1.':'.85'});
     c=mix(vec3(l),c,c.b>c.g*1.0?.2:1.02);
@@ -85,10 +85,10 @@ export function groundMat(o,detail,roof){
     float as=a1.r-.5+(a2.r-.5)*.55;vec3 hard=mix(vec3(dot(c,vec3(.33))),c,.55)*vec3(1.01,1.,.97)*(1.+as*.95*f)*(.86+.28*a3.r)*mix(1.,.93+.14*a2.b,f2);
     vec3 g1=texture2D(gt,p*.43).rgb,g2=texture2D(gt,mat2(.6,.8,-.8,.6)*p*.127).rgb,gm=vec3(.33,.2325,.067);
     float lg=dot(c,vec3(.3,.6,.1));vec3 gr=mix(g1,g2,.45)/gm*mix(c,vec3(lg)*vec3(.93,1.1,.4),.7)*.95;gr=mix(c,gr,f2);
-    hard*=mix(1.,.5,smoothstep(.24,.6,lg));c=mix(hard,gr*1.05,gn);float wz=smoothstep(900.,700.,distance(p,vec2(1400.,720.)))*(1.-gn),wn=texture2D(nt,p*.0085+.17).b*.62+texture2D(nt,mat2(.8,.6,-.6,.8)*p*.031).b*.38,pd=smoothstep(.585,.625,wn+(as)*.02)*wz*f2;c*=mix(1.,.86,wz);c*=mix(1.,.62,pd);gH=mix(as*.0055,(a1.g-.5)*.05,gn)*f*(1.-pd);gF=f;gR=mix(mix(.86,.66,wz)-as*.35-.1*a3.b,1.,gn);gR=mix(gR,.06,pd);`:''}`}
+    hard*=mix(1.,.5,smoothstep(.24,.6,lg));c=mix(hard,gr*1.05,gn);float wz=(1.-smoothstep(700.,900.,distance(p,vec2(1400.,720.))))*(1.-gn),wn=texture2D(nt,p*.0085+.17).b*.62+texture2D(nt,mat2(.8,.6,-.6,.8)*p*.031).b*.38,pd=smoothstep(.585,.625,wn+(as)*.02)*wz*f2;c*=mix(1.,.86,wz);c*=mix(1.,.62,pd);gH=mix(as*.0055,(a1.g-.5)*.05,gn)*f*(1.-pd);gF=f;gR=mix(mix(.86,.66,wz)-as*.35-.1*a3.b,1.,gn);gR=mix(gR,.06,pd);`:''}`}
     diffuseColor.rgb=max(c,0.);}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+(detail?'roughnessFactor=clamp(gR,.05,1.);':''));
     if(detail)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-    if(gF>0.){vec3 sp=-vViewPosition,sx=dFdx(sp),sy=dFdy(sp);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 g=sign(dt)*(dFdx(gH)*r1+dFdy(gH)*r2);normal=normalize(abs(dt)*normal-g);}`)};
+    {vec3 sp=-vViewPosition,sx=dFdx(sp),sy=dFdy(sp);float hx=dFdx(gH),hy=dFdy(gH);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 g=sign(dt)*(hx*r1+hy*r2),nn=abs(dt)*normal-g;float q=dot(nn,nn);if(gF>.004&&abs(dt)>1e-7&&q>1e-14)normal=nn*inversesqrt(q);}`)};
   m.customProgramCacheKey=()=>detail?'gd3':roof?'gr2':'gf2';return m}
 let paD;function tileAlpha(i,x,z){if(!paD){const c=cv(i.width,i.height),q=c.getContext('2d',{willReadFrequently:true});q.drawImage(i,0,0);const d=q.getImageData(0,0,i.width,i.height).data;paD=new Uint8Array(i.width*i.height);for(let k=0;k<paD.length;k++)paD[k]=d[k*4+3]>127?1:0;paD.w=i.width}return paD[((z/SIZE*paD.w)|0)*paD.w+((x/SIZE*paD.w)|0)]}
 const paved0=i=>tileAlpha(i,1,1);
