@@ -68,7 +68,7 @@ function gridGeo(i0,j0,n,uv){
 const NT={value:null},GT={value:null};
 export const loadTex=(u,srgb=true,rep=true)=>new Promise((ok,no)=>new THREE.TextureLoader().load('t/'+u,t=>{if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;ok(t)},undefined,()=>no(Error(u))));
 export async function surfaces(){[NT.value,GT.value]=await Promise.all([loadTex('detail.png',false),loadTex('grass.jpg')])}
-let lawnM;export function groundLawn(){if(!lawnM){const t=GT.value;lawnM=new THREE.MeshStandardMaterial({map:t,color:0xa9a878,roughness:1})}return lawnM}
+let lawnM;export function groundLawn(){if(!lawnM){const t=GT.value;lawnM=new THREE.MeshStandardMaterial({map:t,color:new THREE.Color(.36,.52,.42),roughness:1})}return lawnM}
 export function groundMat(o,detail,roof){
   const m=new THREE.MeshStandardMaterial({roughness:.93,metalness:0,envMapIntensity:.45,...o});
   m.onBeforeCompile=s=>{s.uniforms.nt=NT;s.uniforms.gt=GT;
@@ -190,6 +190,7 @@ export function hitWall(x,z,r=.5){for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)for(
 export function addSeg(ax,az,bx,bz){const L=Math.hypot(bx-ax,bz-az),n=Math.ceil(L/6)||1,s=[ax,az,bx,bz],seen=new Set;for(let i=0;i<=n;i++){const x=ax+(bx-ax)*i/n,z=az+(bz-az)*i/n,k=((z/SC)|0)*1000+((x/SC)|0);if(!seen.has(k)){seen.add(k);cellPush(solids,x,z,s)}}}
 export const walls3=[];export const getRefl=()=>refl;const plainM={};let plain=false;
 export function wallMat(k){if(!plainM[k]){plain=true;const [a,e,b]=wallTex(k);plain=false;plainM[k]=new THREE.MeshStandardMaterial({map:a,...(b?{bumpMap:b,bumpScale:2.6}:{}),vertexColors:true,roughness:.86,envMapIntensity:.55})}return plainM[k]}
+export const rows=[];
 export function buildings(scene,farTex){
   const uvS={E:[1/28,0],D:[1/28,0],V:[1/32,0],A:[1/32,0],F:[1/28,0],G:[1/56,0],K:[1/32,0],O:[1/32,1/10.5],H:[1/24,0],T:[1/24,0]},wm={},G=new Map;
   for(const k in uvS){const [a,e,bm]=wallTex(k);wm[k]=new THREE.MeshStandardMaterial({map:a,...(bm?{bumpMap:bm,bumpScale:2.2}:{}),emissiveMap:e,emissive:0xffffff,emissiveIntensity:0,vertexColors:true,roughness:.8,envMapIntensity:.55});night.push(wm[k])}
@@ -199,7 +200,7 @@ export function buildings(scene,farTex){
   const C=new THREE.Color,Vv=(a,b,c)=>new THREE.Vector3(...b).sub(new THREE.Vector3(...a)).cross(new THREE.Vector3(...c).sub(new THREE.Vector3(...a))).normalize().toArray();
   const list=blds.concat([['U',24,'d8dadc',[3676,1106,3755,1106,3755,1370,3676,1370]]]);
   list.forEach(([T,h,col,f],id)=>{
-    if(T==='U')return hangar(scene);if(T==='7')return;
+    if(T==='U')return hangar(scene);if(T==='7')return;if(T==='T'&&f.length===8){const X0=(f[0]+f[4])/2,Z0=(f[1]+f[5])/2;if(X0>780&&X0<880&&Z0<1045&&Z0>980){T='F';h=6;col='cfcac0'}else{for(let i=0;i<8;i+=2)addSeg(f[i],f[i+1],f[(i+2)%8],f[(i+3)%8]);rows.push([f,id]);return}}
     let p=[];for(let i=0;i<f.length;i+=2)p.push([f[i],f[i+1]]);
     let A=0;p.forEach((a,i)=>{const b=p[(i+1)%p.length];A+=a[0]*b[1]-b[0]*a[1]});if(A<0)p.reverse(); // ccw in x/z -> outward normal (dz,-dx)
     const cx=p.reduce((s,a)=>s+a[0],0)/p.length,cz=p.reduce((s,a)=>s+a[1],0)/p.length;

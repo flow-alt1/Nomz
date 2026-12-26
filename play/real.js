@@ -5,6 +5,7 @@ const {heightAt,rnd,SIZE,TC,roads,nodes}=W,cv=(w,h)=>{const c=document.createEle
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z),by=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
 let MD;export const tx={};
 export async function load(){const r=await fetch('models.json');MD=await r.json();const L=async(k,f,s=true,p=false)=>tx[k]=await W.loadTex(f,s,p);await Promise.all([...['sedan','hatch','truck','suv'].flatMap(k=>[L(k,`car_${k}.jpg`),L(k+'m',`carm_${k}.jpg`,false)]),L('pine','pine.png'),L('hydrant','hydrant.jpg')])}
+export const addModels=o=>Object.assign(MD,o);
 export function geo(k){const m=MD[k],g=new THREE.BufferGeometry,s=m.s||10000,p=Float32Array.from(new Int16Array(by(m.p)),v=>v/s);g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(by(m.n)),3,true));if(m.u)g.setAttribute('uv',new THREE.BufferAttribute(new Uint16Array(by(m.u)),2,true));if(m.c)g.setAttribute('color',new THREE.BufferAttribute(Float32Array.from(new Uint8Array(by(m.c)),v=>(v/255)**2),3));g.setIndex(new THREE.BufferAttribute(new Uint16Array(by(m.i)),1));return g}
 export const sculpt=(k,o={})=>new THREE.Mesh(geo(k),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,envMapIntensity:.6,...o}));
 // ---------- vehicles

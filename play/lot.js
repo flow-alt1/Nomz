@@ -33,13 +33,12 @@ export function build(scene,trees){const D=n=>W.dealers.find(d=>d.name.startsWit
   const legs=(G,x,z,a)=>{const g=new THREE.Group,l=X.sculpt('pleg',{color:0x2c3a55,roughness:.9}),s=X.sculpt('pshoe',{color:0xffffff});g.add(l,s);g.traverse(o=>{o.castShadow=true});const h=new THREE.Group;g.rotation.x=-Math.PI/2;g.position.set(0,.17,-.1);h.add(g);mesh(h,new THREE.BoxGeometry(.42,.04,1.0),M(0x7c1a1c,.6),0,.07,-1.2);add(G,h,x,z,a)};
   const PPI=D('PPI'),pre=D('Precise'),JC=D('JC'),bee=D('Super'),mk=D('MK'),main=D('Main'),epic=D('Epic Motor'),mah=D('MAHWY');
   spot(PPI,5.4,7.6,0,G=>{G.add(brokenCar('sedan','#7d8287'));bend(G,.1,2.98,Math.PI);add(G,grp(chest),1.75,1.4,-1.3);add(G,grp(cone),-1.6,3.1)});
-  spot(PPI,5.6,-6.6,0,G=>{const c=brokenCar('hatch','#14284a',{hood:0});c.rotation.x=-.045;c.position.y=.06;G.add(c);add(G,grp(jack),0,2.5,Math.PI);squat(G,1.75,1.25,-Math.PI/2,0xffffff);const w=add(G,wheel(),1.7,-.4,0,.12);w.rotation.x=Math.PI/2});
   spot(pre,5.8,-10.3,.05,G=>{G.add(brokenCar('suv','#e9e9e6'));bend(G,-.35,3.05,Math.PI-.15);squat(G,1.95,1.6,-Math.PI/2,0xc8c8c8);add(G,grp(tray),.9,2.9)});
   spot(pre,6.2,-33.5,-.06,G=>{const c=brokenCar('sedan','#6b0f14');G.add(c);add(G,grp(cone),1.5,2.9);add(G,grp(cone),-1.5,2.9)});
   spot(JC,5.6,8.5,0,G=>{const c=brokenCar('hatch','#9aa0a4',{hood:0});c.position.y=.16;G.add(c);for(const s of[-1,1])stand(G,s*.62,1.3,.36);legs(G,.25,2.35,0);add(G,grp(chest),-1.8,1,1.5);const w=add(G,wheel(),1.55,1.9,.4,.33);w.rotation.z=.12});
   spot(JC,5.8,15.5,.04,G=>{G.add(brokenCar('truck','#2b2e31'));bend(G,.4,3.45,Math.PI+.1,0xb8b8b8)});
   spot(bee,5.8,9.5,0,G=>{G.add(brokenCar('truck','#e9e9e6'));bend(G,-.3,3.45,Math.PI);add(G,grp(chest),1.8,2.1,-1.2)});
-  spot(mk,5.6,8.4,0,G=>{G.add(brokenCar('sedan','#101114'));bend(G,-.25,2.98,Math.PI+.1);add(G,grp(tray),1.4,2.2)});
+  spot(mk,5.6,5.0,0,G=>{G.add(brokenCar('sedan','#101114'));bend(G,-.25,2.98,Math.PI+.1);add(G,grp(tray),1.4,2.2)});
   spot(main,5.8,15.5,0,G=>{G.add(brokenCar('sedan','#a69d8a'));add(G,grp(cone),0,3.1)});
   spot(epic,5.8,8,0,G=>{G.add(brokenCar('suv','#234569'));bend(G,.2,3.05,Math.PI,0xd0d0d0)});
   // working garages behind the open doors: car up on a two-post lift, or nose-out with the hood open
@@ -47,7 +46,7 @@ export function build(scene,trees){const D=n=>W.dealers.find(d=>d.name.startsWit
     if(up){const car=brokenCar(k,c,{hood:b.k%4?1:0});car.position.y=1.75;G.add(car);for(const s of[-1,1]){mesh(G,new THREE.BoxGeometry(.24,3.6,.3),bl,s*1.5,1.8,0);mesh(G,new THREE.BoxGeometry(.5,.05,.8),bl,s*1.5,.03,0);for(const q of[-1,1])mesh(G,new THREE.BoxGeometry(1.1,.09,.12),M(0x26292c,.5,.5),s*.95,1.9,q*.62,0,s*q*-.55)}mesh(G,new THREE.BoxGeometry(3.2,.16,.3),bl,0,3.66,0);const m=add(G,person2(),.35,.55,Math.PI-.5);fuse(m);lv.add(m);live.push([m,b.k,m.rotation.y,2]);add(G,grp(tray),-.1,.9)}
     else{G.add(brokenCar(k,c));bend(G,-.2,k==='suv'?3.05:2.95,Math.PI)}
     add(G,grp(chest),-1.7,-3.3,.2);for(let i=0;i<4;i++){const w=wheel();w.rotation.x=Math.PI/2;w.position.set(1.75,.1+i*.2,-3.1);G.add(w)}far(G,b.x,b.z,110)}
-  function person2(){const g=new THREE.Group,c=0x2f4468;for(const [k,q] of[['ptop',c],['pleg',c],['pshoe',0x333333],['phead',0xf0d6c4],['phair',0x1a120d]]){const m=X.sculpt(k,{color:q,roughness:.85});m.castShadow=true;g.add(m)}const a=new THREE.Group;a.position.set(.18,1.395,-.015);for(const [k,q] of[['parm',c],['phand',0xf0d6c4]]){const m=X.sculpt(k,{color:q});m.position.set(-.18,-1.395,.015);a.add(m)}a.rotation.z=.35;g.add(a);return g}
+  function person2(){const g=new THREE.Group,c=0x2f4468;for(const [k,q] of[['ptop',c],['pleg',c],['pshoe',0x333333],['phead',0xf0d6c4],['peye',0xffffff],['phair',0x1a120d]]){const m=X.sculpt(k,{color:q,roughness:.85});m.castShadow=true;g.add(m)}const a=new THREE.Group;a.position.set(.18,1.395,-.015);for(const [k,q] of[['parm',c],['phand',0xf0d6c4]]){const m=X.sculpt(k,{color:q});m.position.set(-.18,-1.395,.015);a.add(m)}a.rotation.z=.35;g.add(a);return g}
   props(scene,trees,far);
   return{live,tick(t,x,z){for(const [m,p,a,k] of live){if(!m.parent.visible)continue;if(k===0){m.rotation.x=Math.sin(t*1.3+p)*.02+Math.max(0,Math.sin(t*.41+p))*.02;m.rotation.y=a+Math.sin(t*.7+p)*.06}else if(k===1){m.position.y=Math.sin(t*1.5+p)*.006;m.rotation.y=a+Math.sin(t*2.6+p)*.04}else m.rotation.y=a+Math.sin(t*.5+p)*.2}}}}
 function props(scene,trees,far){const wood=M(0x5b4a38,.95),yel=M(0xb98e2c,.9),steel=M(0x4a4f4c,.6,.4),conc=M(0xa39f95,.95),grass=new THREE.MeshStandardMaterial({map:X.turf||null,color:0x4c5a2a,roughness:1});
