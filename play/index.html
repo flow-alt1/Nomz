@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Nomz Delivery</title>
+<meta name="description" content="Deliver hot Persian food by scooter on the real Pleasant Valley Road in Chantilly, Virginia. Free 3D game by Nomz Kitchen, plays in your browser.">
+<meta property="og:type" content="website"><meta property="og:title" content="Nomz Delivery | Nomz Kitchen">
+<meta property="og:description" content="Deliver hot Persian food by scooter on the real Pleasant Valley Road in Chantilly, Virginia. Free 3D game by Nomz Kitchen, plays in your browser.">
+<!-- Lives at nomzkitchen.com/play -->
+<meta property="og:url" content="https://nomzkitchen.com/play/">
+<meta property="og:image" content="https://nomzkitchen.com/play/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#1a0c0a">
+<link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+@font-face{font-family:Overpass;src:url(t/overpass.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--g:#8f1524;--w:#fff;--ink:#10201a;--y:#ffcf33;--pane:rgba(30,13,12,.8);color-scheme:dark;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a0c0a;color:var(--w);font:600 16px/1.35 Overpass,"Highway Gothic",Arial,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.hide{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none}
+#street{position:absolute;top:calc(12px + var(--t));left:calc(12px + var(--l));background:#0a6b3f;border:2px solid #fff;outline:3px solid #0a6b3f;border-radius:7px;padding:6px 13px 4px;font-weight:700;font-size:19px;max-width:calc(100vw - 210px);line-height:1.15}
+#area{position:absolute;top:calc(60px + var(--t));left:calc(12px + var(--l));font-size:14px;text-shadow:0 1px 4px #000c}
+#mm{position:absolute;top:calc(10px + var(--t));right:calc(10px + var(--r));width:138px;height:138px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 14px #0007;pointer-events:auto;padding:0;background:#234}
+#mm canvas{width:100%;height:100%;border-radius:50%;display:block}
+#btns{position:absolute;top:calc(156px + var(--t));right:calc(10px + var(--r));display:grid;gap:8px;justify-items:end;pointer-events:auto}
+#btns button{min-width:44px;height:44px;border-radius:22px;background:var(--pane);padding:0 13px;font-size:14px}
+#sp{position:absolute;left:50%;bottom:calc(14px + var(--b));transform:translateX(-50%);text-align:center;text-shadow:0 2px 8px #000b}
+#sp b{font-size:58px;font-weight:900;line-height:.9;font-variant-numeric:tabular-nums;display:block}#sp span{font-size:14px}
+#job{position:absolute;top:calc(88px + var(--t));left:calc(12px + var(--l));background:var(--pane);border-radius:10px;padding:9px 13px;font-size:15px;max-width:min(270px,calc(100vw - 180px))}
+#job span{display:block;font-weight:800;line-height:1.2}#job i{display:block;font:500 15px/1.5 Vazirmatn,Tahoma,"Geeza Pro","Noto Naskh Arabic",sans-serif;color:#f3e3c2;text-align:left}#job b{display:block;color:var(--y);font-variant-numeric:tabular-nums;font-size:14px;margin-top:2px}#job u{display:block;height:6px;border-radius:3px;margin-top:8px;background:linear-gradient(90deg,#ff7a2f var(--h),#ffffff2e var(--h))}#job u.w{background:linear-gradient(90deg,#ffcf33 var(--h),#ffffff2e var(--h))}#job u.c{background:linear-gradient(90deg,#7fb4ff var(--h),#ffffff2e var(--h))}
+#act{position:absolute;left:50%;bottom:calc(112px + var(--b));transform:translateX(-50%);background:var(--y);color:#111;padding:13px 20px;border-radius:12px;font-weight:800;pointer-events:auto;box-shadow:0 4px 18px #0008;max-width:86vw}
+#toast{position:absolute;left:50%;top:24%;transform:translateX(-50%);text-align:center;width:min(88vw,560px);opacity:0;transition:opacity .35s;text-shadow:0 2px 12px #000d}#toast.on{opacity:1}
+#toast b{display:block;font-size:30px;font-weight:900;line-height:1.1}#toast span{font-size:16px}
+#pad{position:absolute;left:calc(18px + var(--l));bottom:calc(26px + var(--b));width:142px;height:142px;border-radius:50%;background:rgba(255,255,255,.13);border:2px solid rgba(255,255,255,.4);pointer-events:auto;touch-action:none}
+#nub{position:absolute;left:41px;top:41px;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.75)}
+.ped{position:absolute;right:calc(18px + var(--r));width:88px;border-radius:20px;pointer-events:auto;touch-action:none;font-weight:800;border:2px solid rgba(255,255,255,.4)!important}
+#gas{bottom:calc(98px + var(--b));height:104px;background:rgba(17,140,79,.72)}#brk{bottom:calc(26px + var(--b));height:62px;background:rgba(176,33,33,.72)}.ped.on{filter:brightness(1.45)}
+@media(hover:hover) and (pointer:fine){#pad,.ped{display:none}}
+#start{position:fixed;inset:0;background:#1a0c0a url(t/start.jpg) center/cover;display:grid;align-items:end}
+#start:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#1a0c0a33 0,#1a0c0a99 45%,#1a0c0af5 78%)}
+#start>div{position:relative;width:min(1100px,100%);margin:auto auto 0;padding:24px calc(24px + var(--r)) calc(28px + var(--b)) calc(24px + var(--l))}
+h1{font-size:clamp(38px,8.5vw,76px);font-weight:900;line-height:.98;margin:0 0 12px;letter-spacing:-.015em}
+#lg{display:block;width:clamp(128px,24vh,210px);height:auto;margin:0 0 10px -8px}
+#start p{max-width:560px;margin:0 0 18px;font-weight:400;font-size:17px}
+#go{background:var(--g);border:2px solid #fff;outline:4px solid var(--g);border-radius:9px;font-size:21px;font-weight:800;padding:13px 30px;min-width:220px}#go[disabled]{opacity:.85;cursor:progress}
+#bar{height:7px;width:min(560px,100%);background:#ffffff2b;border-radius:4px;margin:0 0 20px;overflow:hidden}#bar i{display:block;height:100%;width:2%;background:var(--y);transition:width .25s}
+#keys{font-size:14px;font-weight:400;margin-top:18px;opacity:.88;max-width:640px}
+#map{position:fixed;inset:0;background:#1a0c0af2;display:grid;grid-template-columns:minmax(0,1fr) 340px;padding:calc(14px + var(--t)) calc(14px + var(--r)) calc(14px + var(--b)) calc(14px + var(--l));gap:14px}
+#mapc{width:100%;height:100%;object-fit:contain;touch-action:none;min-height:0;border-radius:10px}
+#side{overflow-y:auto;touch-action:pan-y;min-height:0}#side h2{font-size:21px;margin:4px 0 8px}#side h3{font-size:15px;margin:18px 0 6px;color:var(--y)}
+#side button.pl{display:grid;grid-template-columns:14px 1fr;gap:10px;align-items:center;width:100%;text-align:left;background:#ffffff12;border-radius:9px;padding:9px 12px;margin-bottom:6px;min-height:44px}
+#side .pl i{width:14px;height:14px;border-radius:50%;border:2px solid #fff;background:none}#side .pl.done i{background:#2fd07f}#side .pl small{font-weight:400;display:block;opacity:.8;font-size:13px}
+#cls{position:absolute;top:calc(20px + var(--t));right:calc(24px + var(--r));background:var(--g);border-radius:22px;height:44px;padding:0 20px;z-index:2}
+#src{font-weight:400;font-size:13px;opacity:.75;margin-top:18px}
+@media(max-width:760px){#toast{left:12px;transform:none;text-align:left;width:calc(100vw - 122px);top:calc(152px + var(--t))}#toast b{font-size:25px}#map{grid-template-columns:minmax(0,1fr);grid-template-rows:42% minmax(0,1fr)}#mm{width:112px;height:112px}#btns{top:calc(132px + var(--t))}#street{font-size:16px;max-width:calc(100vw - 160px)}#area{top:calc(56px + var(--t))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(hover:none),(pointer:coarse){#act{bottom:calc(222px + var(--b));white-space:nowrap}}
+</style>
+<script type="importmap">{"imports":{"three":"./three.js"}}</script>
+</head><body>
+<canvas id="c"></canvas>
+<div id="hud" class="hide">
+  <div id="street">Pleasant Valley Rd</div><div id="area"></div>
+  <div id="job" class="hide"></div>
+  <button id="mm" aria-label="Open map"><canvas width="276" height="276"></canvas></button>
+  <div id="btns"><button id="bCam">View</button><button id="bTime">Day</button><button id="bSnd">Sound on</button><button id="bHorn">Horn</button></div>
+  <div id="toast" role="status"><b></b><span></span></div>
+  <button id="act" class="hide"></button>
+  <div id="sp"><b>0</b><span>mph</span></div>
+  <div id="pad"><div id="nub"></div></div><button id="gas" class="ped">Go</button><button id="brk" class="ped">Brake</button>
+</div>
+<div id="start"><div>
+  <img id="lg" src="t/nomz.webp" alt="Nomz Kitchen, Persian Food" width="640" height="601">
+  <h1>Chantilly by Scooter</h1>
+  <p>You're Kamran, delivering hot Persian food for Nomz Kitchen. Load three orders at the truck, then reach each car lot on the real Pleasant Valley Road while the ghormeh sabzi is still steaming.</p>
+  <div id="bar"><i></i></div>
+  <button id="go" disabled>Loading map</button>
+  <div id="keys"></div>
+</div></div>
+<div id="map" class="hide"><button id="cls">Ride</button><canvas id="mapc" width="1600" height="1600"></canvas><div id="side"></div></div>
+<script type="module" src="game.js"></script>
+</body></html>
