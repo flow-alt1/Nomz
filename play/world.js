@@ -4,7 +4,10 @@ export const SIZE=3960,N=361,CELL=11,TN=660,TC=6;
 export const rnd=(a,b=0)=>{let h=Math.imul(a|0,374761393)+Math.imul(b|0,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-export const tex=(c,rep)=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
+export const tex=(c,rep)=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;pend.push(t);return t};
+// Canvases are only needed until the GPU has its copy. flush() shrinks big ones on phones, uploads, then frees them.
+const pend=[];let GL=null,half=false;export function setGL(R,h){GL=R;half=h}
+export function flush(){const done=new Map;for(const t of pend.splice(0)){if(t.keep)continue;const c=t.image;if(!c||!c.width)continue;let k=done.get(c);if(!k){k=c;if(half&&(c.width*c.height>4e5||c.width>=512&&c.height<=100)){k=cv(c.width>>1,c.height>>1);const x=k.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,k.width,k.height)}done.set(c,k)}if(k!==c)t.image=k;t.needsUpdate=true;GL.initTexture(t)}for(const p of done)for(const c of p)c.width=c.height=0}
 
 // ---------- data
 let H;export let map,trees,cars,blds;
@@ -143,9 +146,9 @@ export class Ground{
     for(const [k,c] of this.ch)if(Math.abs(c.cx-cx)>R+.5||Math.abs(c.cz-cz)>R+.5){this.scene.remove(c.m);c.m.geometry.dispose();this.free.push(c);this.ch.delete(k)}
     let best=null;for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const a=cx+i,b=cz+j;if(a<0||b<0||a>=60||b>=60||this.ch.has(a+','+b))continue;const d=i*i+j*j;if(!best||d<best.d)best={d,a,b}}
     if(!best)return false;
-    let c=this.free.pop();if(!c){const e=cv(this.q.res,this.q.res),t=tex(e);c={e,t,mat:groundMat({map:t,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2},true)}}
+    let c=this.free.pop();if(!c){const e=this.sh||=cv(this.q.res,this.q.res),t=new THREE.CanvasTexture(e);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;c={e,t,mat:groundMat({map:t,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2},true)}}
     if(!this.paint(c.e.getContext('2d'),best.a,best.b,this.q.res)){this.free.push(c);return false}
-    c.t.needsUpdate=true;c.cx=best.a;c.cz=best.b;c.m=new THREE.Mesh(gridGeo(best.a*QC,best.b*QC,QC),c.mat);c.m.receiveShadow=true;this.scene.add(c.m);this.ch.set(best.a+','+best.b,c);return true}
+    c.t.needsUpdate=true;GL.initTexture(c.t);c.cx=best.a;c.cz=best.b;c.m=new THREE.Mesh(gridGeo(best.a*QC,best.b*QC,QC),c.mat);c.m.receiveShadow=true;this.scene.add(c.m);this.ch.set(best.a+','+best.b,c);return true}
 }
 
 // ---------- buildings
