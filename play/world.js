@@ -1,5 +1,6 @@
 // World building: terrain, streets, buildings, trees, cars, signs. 1 unit = 1 metre; +x east, +z south.
 import * as THREE from 'three';
+import {U as FU,leafy} from './fx.js';
 export const SIZE=3960,N=361,CELL=11,TN=660,TC=6;
 export const rnd=(a,b=0)=>{let h=Math.imul(a|0,374761393)+Math.imul(b|0,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -67,13 +68,14 @@ function gridGeo(i0,j0,n,uv){
   g.setAttribute('normal',new THREE.BufferAttribute(Nn,3));return g}
 const NT={value:null},GT={value:null};
 export const loadTex=(u,srgb=true,rep=true)=>new Promise((ok,no)=>new THREE.TextureLoader().load('t/'+u,t=>{if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;ok(t)},undefined,()=>no(Error(u))));
+export const detailImg=()=>NT.value?.image;
 export async function surfaces(){[NT.value,GT.value]=await Promise.all([loadTex('detail.png',false),loadTex('grass.jpg')])}
 let lawnM;export function groundLawn(){if(!lawnM){const t=GT.value;lawnM=new THREE.MeshStandardMaterial({map:t,color:new THREE.Color(.36,.52,.42),roughness:1})}return lawnM}
 export function groundMat(o,detail,roof){
   const m=new THREE.MeshStandardMaterial({roughness:.93,metalness:0,envMapIntensity:.45,...o});
-  m.onBeforeCompile=s=>{s.uniforms.nt=NT;s.uniforms.gt=GT;
+  m.onBeforeCompile=s=>{s.uniforms.nt=NT;s.uniforms.gt=GT;if(detail)Object.assign(s.uniforms,{nR:FU.nR,rT:FU.rT,rM:FU.rM,rP:FU.rP,rOn:FU.rOn,rt:FU.tm});
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform sampler2D nt,gt;float gH=0.,gR=1.,gF=0.;').replace('#include <map_fragment>',`#include <map_fragment>
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform sampler2D nt,gt'+(detail?',nR,rT;uniform mat4 rM;uniform vec4 rP;uniform float rOn,rt':'')+';float gH=0.,gR=1.,gF=0.,gP=0.,gW=0.,gG=0.;vec2 gN=vec2(0.);').replace('#include <map_fragment>',`#include <map_fragment>
     {vec3 c=diffuseColor.rgb;float l=dot(c,vec3(.3,.6,.1));${roof?'c=mix(vec3(l),c,.8)*.8;':`
     float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),sat=(mx-mn)/(mx+.001);
     ${detail?'':'c*=mix(1.,.36,(1.-smoothstep(.075,.16,sat))*smoothstep(.16,.24,l)*(1.-smoothstep(.62,.8,l)));'}
@@ -85,11 +87,19 @@ export function groundMat(o,detail,roof){
     float as=a1.r-.5+(a2.r-.5)*.55;vec3 hard=mix(vec3(dot(c,vec3(.33))),c,.55)*vec3(1.01,1.,.97)*(1.+as*.95*f)*(.86+.28*a3.r)*mix(1.,.93+.14*a2.b,f2);
     vec3 g1=texture2D(gt,p*.43).rgb,g2=texture2D(gt,mat2(.6,.8,-.8,.6)*p*.127).rgb,gm=vec3(.33,.2325,.067);
     float lg=dot(c,vec3(.3,.6,.1));vec3 gr=mix(g1,g2,.45)/gm*mix(c,vec3(lg)*vec3(.93,1.1,.4),.7)*.95;gr=mix(c,gr,f2);
-    hard*=mix(1.,.5,smoothstep(.24,.6,lg));c=mix(hard,gr*1.05,gn);float wz=(1.-smoothstep(700.,900.,distance(p,vec2(1400.,720.))))*(1.-gn),wn=texture2D(nt,p*.0085+.17).b*.62+texture2D(nt,mat2(.8,.6,-.6,.8)*p*.031).b*.38,pd=smoothstep(.585,.625,wn+(as)*.02)*wz*f2;c*=mix(1.,.86,wz);c*=mix(1.,.62,pd);gH=mix(as*.0055,(a1.g-.5)*.05,gn)*f*(1.-pd);gF=f;gR=mix(mix(.86,.66,wz)-as*.35-.1*a3.b,1.,gn);gR=mix(gR,.06,pd);`:''}`}
+    hard*=mix(1.,.5,smoothstep(.24,.6,lg));c=mix(hard,gr*1.05,gn);float wz=(1.-smoothstep(700.,900.,distance(p,vec2(1400.,720.))))*(1.-gn),wn=texture2D(nt,p*.0085+.17).b*.62+texture2D(nt,mat2(.8,.6,-.6,.8)*p*.031).b*.38,pd=smoothstep(.585,.625,wn+(as)*.02)*wz*f2;c*=mix(1.,.86,wz);c*=mix(1.,.62,pd);gH=mix(as*.0055,(a1.g-.5)*.05,gn)*f*(1.-pd);gF=f;gR=mix(mix(.86,.66,wz)-as*.35-.1*a3.b,1.,gn);gR=mix(gR,.06,pd);
+    // real asphalt relief: normals and roughness from the aggregate map at two scales, flat under water
+    float f3=1.-smoothstep(9.,38.,dd);vec3 r1=texture2D(nR,p*.83).rgb,r2=texture2D(nR,mat2(.6,.8,-.8,.6)*p*.29).rgb;gN=((r1.xy*2.-1.)*f3+(r2.xy*2.-1.)*.55*f)*(1.-gn)*(1.-pd);gR=mix(gR,clamp(gR+(r1.b-.80)*1.25*f3,.2,1.),(1.-gn)*(1.-pd));c*=mix(1.,.88+.15*r1.b,f3*(1.-gn)*(1.-pd));gP=pd;gW=wz*f2;gG=gn;`:''}`}
     diffuseColor.rgb=max(c,0.);}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+(detail?'roughnessFactor=clamp(gR,.05,1.);':''));
     if(detail)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-    {vec3 sp=-vViewPosition,sx=dFdx(sp),sy=dFdy(sp);float hx=dFdx(gH),hy=dFdy(gH);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 g=sign(dt)*(hx*r1+hy*r2),nn=abs(dt)*normal-g;float q=dot(nn,nn);if(gF>.004&&abs(dt)>1e-7&&q>1e-14)normal=nn*inversesqrt(q);}`)};
-  m.customProgramCacheKey=()=>detail?'gd3':roof?'gr2':'gf2';return m}
+    normal=normalize(normal+(viewMatrix*vec4(gN.x,0.,-gN.y,0.)).xyz*.44);
+    {vec3 sp=-vViewPosition,sx=dFdx(sp),sy=dFdy(sp);float hx=dFdx(gH),hy=dFdy(gH);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 g=sign(dt)*(hx*r1+hy*r2),nn=abs(dt)*normal-g;float q=dot(nn,nn);if(gF>.004&&abs(dt)>1e-7&&q>1e-14)normal=nn*inversesqrt(q);}`).replace('#include <opaque_fragment>',`
+    // the mirrored street, seen in standing water and, faintly, in the damp pavement around it
+    {float k=max(gP,gW*.42*(1.-gG));if(rOn>.5&&k>.01){vec4 q=rM*vec4(vW,1.);if(q.w>0.){vec2 rp=(texture2D(nt,vW.xz*.31+rt*.013).rg+texture2D(nt,vW.xz*.23-rt*.011).gr-1.);vec2 uv=q.xy/q.w+rp*mix(.05,.010,gP);float e=smoothstep(0.,.05,uv.x)*smoothstep(1.,.95,uv.x)*smoothstep(0.,.05,uv.y)*smoothstep(1.,.95,uv.y)*(1.-smoothstep(.5,1.8,abs(dot(rP.xyz,vW)+rP.w)));
+      vec3 V=normalize(cameraPosition-vW);float F=.05+.95*pow(1.-clamp(V.y,0.,1.),3.2);vec3 m=texture2D(rT,uv).rgb;if(gP<.9){float b=.012*(1.-gP);m=(m+texture2D(rT,uv+vec2(0.,b*2.)).rgb+texture2D(rT,uv-vec2(b*.6,b)).rgb+texture2D(rT,uv+vec2(b*.6,-b)).rgb)*.25;}
+      m=(m.r>=0.&&m.g>=0.&&m.b>=0.)?min(m,vec3(9.)):vec3(0.);float a=F*e*mix(.16*gW*(1.-gG),.95,gP);outgoingLight=mix(outgoingLight-reflectedLight.indirectSpecular*gP*e*.9,m,a);}}}
+    #include <opaque_fragment>`)};
+  m.customProgramCacheKey=()=>detail?'gd5':roof?'gr2':'gf2';return m}
 let paD;function tileAlpha(i,x,z){if(!paD){const c=cv(i.width,i.height),q=c.getContext('2d',{willReadFrequently:true});q.drawImage(i,0,0);const d=q.getImageData(0,0,i.width,i.height).data;paD=new Uint8Array(i.width*i.height);for(let k=0;k<paD.length;k++)paD[k]=d[k*4+3]>127?1:0;paD.w=i.width}return paD[((z/SIZE*paD.w)|0)*paD.w+((x/SIZE*paD.w)|0)]}
 const paved0=i=>tileAlpha(i,1,1);
 export const paved=(x,z)=>paD&&tileAlpha(null,x,z);
@@ -97,8 +107,8 @@ export class Ground{
   constructor(scene,far,q){
     this.scene=scene;this.q=q;this.ch=new Map;this.free=[];
     const t=new THREE.Texture(far);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;this.farTex=t;
-    const fm=groundMat({map:t},false);for(let j=0;j<6;j++)for(let i=0;i<6;i++){const g=gridGeo(i*60,j*60,60),u=g.attributes.uv;for(let k=0;k<u.count;k++)u.setXY(k,(i+u.getX(k))/6,1-(j+1-u.getY(k))/6);scene.add(new THREE.Mesh(g,fm))}
-    const skirt=new THREE.Mesh(new THREE.RingGeometry(1,14000,48),new THREE.MeshStandardMaterial({color:0x4a4632,roughness:1}));skirt.rotation.x=-Math.PI/2;skirt.position.set(SIZE/2,66,SIZE/2);scene.add(skirt);
+    const fm=groundMat({map:t},false);for(let j=0;j<6;j++)for(let i=0;i<6;i++){const g=gridGeo(i*60,j*60,60),u=g.attributes.uv;for(let k=0;k<u.count;k++)u.setXY(k,(i+u.getX(k))/6,1-(j+1-u.getY(k))/6);{const m=new THREE.Mesh(g,fm);m.layers.set(1);scene.add(m)}}
+    const skirt=new THREE.Mesh(new THREE.RingGeometry(1,14000,48),new THREE.MeshStandardMaterial({color:0x4a4632,roughness:1}));skirt.layers.set(1);skirt.rotation.x=-Math.PI/2;skirt.position.set(SIZE/2,66,SIZE/2);scene.add(skirt);
     for(const [k] of map.det)tile(k);tile('pave');this.tmp=cv(q.res,q.res);this.tmp2=cv(q.res,q.res);this.cars=null;
   }
   paint(ctx,cx,cz,res){
@@ -148,7 +158,7 @@ export class Ground{
     if(!best)return false;
     let c=this.free.pop();if(!c){const e=this.sh||=cv(this.q.res,this.q.res),t=new THREE.CanvasTexture(e);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;c={e,t,mat:groundMat({map:t,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2},true)}}
     if(!this.paint(c.e.getContext('2d'),best.a,best.b,this.q.res)){this.free.push(c);return false}
-    c.t.needsUpdate=true;GL.initTexture(c.t);c.cx=best.a;c.cz=best.b;c.m=new THREE.Mesh(gridGeo(best.a*QC,best.b*QC,QC),c.mat);c.m.receiveShadow=true;this.scene.add(c.m);this.ch.set(best.a+','+best.b,c);return true}
+    c.t.needsUpdate=true;GL.initTexture(c.t);c.cx=best.a;c.cz=best.b;c.m=new THREE.Mesh(gridGeo(best.a*QC,best.b*QC,QC),c.mat);c.m.receiveShadow=true;c.m.layers.set(1);this.scene.add(c.m);this.ch.set(best.a+','+best.b,c);return true}
 }
 
 // ---------- buildings
@@ -246,7 +256,7 @@ export class Grass{
     x.fillStyle='#000';x.fillRect(0,0,S,S);x.scale(.5,.5);x.strokeStyle='#fff';x.fillStyle='#fff';for(const r of roads){x.lineWidth=r.w+2.6;x.beginPath();r.p.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke()}for(const b of blds){x.beginPath();for(let i=0;i<b[3].length;i+=2)i?x.lineTo(b[3][i],b[3][i+1]):x.moveTo(b[3][i],b[3][i+1]);x.fill()}
     const e=x.getImageData(0,0,S,S).data;for(let i=0;i<S*S;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2];if(!e[i*4]&&g>b+9&&g>r-5&&r+g+b<450&&r+g+b>190)m[i]=1}
     const P=[],Nn=[],C=[];for(let k=0;k<16;k++){const a=rnd(k,1)*6.28,r=rnd(k,2)*.34,X=Math.cos(a)*r,Z=Math.sin(a)*r,h=.05+rnd(k,3)*.08,t=rnd(k,4)*6.28,w=.0065,l=.05;const cx=Math.cos(t),sz=Math.sin(t);for(const [u,y,q] of[[-w,0,.8],[w,0,.8],[0,h,1.25]]){P.push(X+cx*u+(y?sz*l:0),y,Z+sz*u+(y?cx*l:0));Nn.push(0,1,0);C.push(q,q,q)}}
-    const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));this.i=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:1,envMapIntensity:.3}),n);this.i.frustumCulled=false;this.i.count=0;this.i.receiveShadow=true;this.i.setColorAt(0,new THREE.Color);scene.add(this.i)}
+    const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));this.i=new THREE.InstancedMesh(g,leafy(new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:1,envMapIntensity:.3}),.8),n);this.i.layers.set(1);this.i.frustumCulled=false;this.i.count=0;this.i.receiveShadow=true;this.i.setColorAt(0,new THREE.Color);scene.add(this.i)}
   update(x,z,force){if(!force&&this.l&&Math.hypot(x-this.l[0],z-this.l[1])<2.5)return;this.l=[x,z];const G=.4,R=Math.sqrt(this.n/3.1)*G,a=Math.floor(x/G),b=Math.floor(z/G),q=Math.ceil(R/G),M=new THREE.Matrix4,c=new THREE.Color;let k=0;
     for(let j=-q;j<=q;j++)for(let i=-q;i<=q;i++){if(i*i+j*j>q*q||k>=this.n)continue;const u=a+i,v=b+j,r=rnd(u,v),X=(u+r)*G,Z=(v+rnd(v,u))*G;if(X<0||Z<0||X>=SIZE||Z>=SIZE||!this.m[((Z/2)|0)*1980+((X/2)|0)]||paved(X,Z))continue;const s=(.7+r*.8)*Math.min(1,(1-Math.hypot(i,j)/q)*4);M.makeRotationY(r*40);M.scale(new THREE.Vector3(s,s,s));M.setPosition(X,heightAt(X,Z)-.01,Z);this.i.setMatrixAt(k,M);this.i.setColorAt(k,c.setRGB(.2+r*.16,.23+r*.1,.075));k++}
     this.i.count=k;this.i.instanceMatrix.needsUpdate=true;this.i.instanceColor.needsUpdate=true}

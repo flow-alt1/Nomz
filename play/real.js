@@ -1,6 +1,7 @@
 // Realistic assets: textured vehicles, 3D winter trees with baked impostors, sculpted people and geese, street furniture
 import * as THREE from 'three';
 import * as W from './world.js';
+import {leafy} from './fx.js';
 const {heightAt,rnd,SIZE,TC,roads,nodes}=W,cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z),by=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
 let MD;export const tx={};
@@ -57,7 +58,7 @@ const flatN=m=>{const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f?.(s);if(!f||f.
 const KD=[['bare',1],['bare',2],['pear',3],['oak',4],['pine',5]];
 export class Trees{
   constructor(scene,q,R){this.q=q;const bt=twigTex(0),ot=twigTex(1),bark=new THREE.MeshStandardMaterial({color:0x6a6058,roughness:1,envMapIntensity:.4}),bark2=new THREE.MeshStandardMaterial({color:0x4f4238,roughness:1,envMapIntensity:.4});
-    const cm=(t,o)=>flatN(new THREE.MeshStandardMaterial({map:t,alphaTest:.3,side:THREE.DoubleSide,roughness:1,envMapIntensity:.45,...o}));this.v=[];const bs=new THREE.Scene,bc=new THREE.OrthographicCamera(-.5,.5,1.02,-.02,.01,4);bc.position.z=2;bs.add(new THREE.AmbientLight(0xffffff,1.9));const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(-.5,1,.6);bs.add(dl);
+    const cm=(t,o)=>leafy(flatN(new THREE.MeshStandardMaterial({map:t,alphaTest:.3,side:THREE.DoubleSide,roughness:1,envMapIntensity:.45,...o})),.7);this.v=[];const bs=new THREE.Scene,bc=new THREE.OrthographicCamera(-.5,.5,1.02,-.02,.01,4);bc.position.z=2;bs.add(new THREE.AmbientLight(0xffffff,1.9));const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(-.5,1,.6);bs.add(dl);
     for(const [k,s] of KD){const [w,c]=treeGeo(k,s),wm=k==='pine'?bark2:bark,mm=k==='pine'?cm(tx.pine,{color:0xb4c0a2}):cm(k==='oak'?ot:bt,{color:k==='oak'?0xe6d8c8:0xf2ece4});
       const a=new THREE.Mesh(w,wm),b=new THREE.Mesh(c,mm);bs.add(a,b);const rt=new THREE.WebGLRenderTarget(512,512,{generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,samples:q.tsm??4}),cc=new THREE.Color;R.getClearColor(cc);const ca=R.getClearAlpha();R.setRenderTarget(rt);R.setClearColor(k==='pine'?0x2a3826:k==='oak'?0x5a3c22:0x4c4239,0);R.clear();R.render(bs,bc);R.setRenderTarget(null);R.setClearColor(cc,ca);bs.remove(a,b);
       const I=(g,m,n,sh)=>{const o=new THREE.InstancedMesh(g,m,n);o.frustumCulled=false;o.count=0;o.castShadow=sh;o.receiveShadow=sh;o.setColorAt(0,new THREE.Color);scene.add(o);return o};

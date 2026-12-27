@@ -1,12 +1,13 @@
 // Nomz Kitchen: the food trailer, the delivery box and bags, waiting customers; plus the 7-Eleven and fuel canopy at 25465
 import * as THREE from 'three';
 import * as W from './world.js';
+import {skin} from './fx.js';
 import {sculpt,geo,addModels} from './real.js';
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]},M=(c,r=.6,m=0,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o});
 const CRIM='#8f1524',CREAM='#fbeed2',GOLD='#c98a1f',BROWN='#3b1710',FONT='Overpass,Arial';
 let logo;let CU,KF;export async function load(){const T=(f,s=true)=>W.loadTex(f,s,false),[l,k,...t]=await Promise.all([W.img('t/nomz.webp'),fetch('kit.json').then(r=>r.json()).then(async k=>Object.assign(k,await fetch('cad.json').then(r=>r.json()))),T('cu0.jpg'),T('cu1.jpg'),T('cu2.jpg'),T('cun.jpg',false),T('cur.jpg',false),T('kfc.jpg'),T('kfn.jpg',false),T('kfr.jpg',false)]);logo=l;addModels(k);
   const d=k.cust,g=geo('cust'),u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));g.setAttribute('skinIndex',new THREE.BufferAttribute(u8(d.j),4));g.setAttribute('skinWeight',new THREE.BufferAttribute(u8(d.w),4,true));
-  CU={g,b:d.b,m:[0,1,2].map(i=>new THREE.MeshStandardMaterial({map:t[i],normalMap:t[3],roughnessMap:t[4],roughness:1,metalness:0,envMapIntensity:.6}))};KF=new THREE.MeshStandardMaterial({map:t[5],normalMap:t[6],roughnessMap:t[7],roughness:1,metalness:0,envMapIntensity:.7})}
+  CU={g,b:d.b,m:[0,1,2].map(i=>skin(new THREE.MeshStandardMaterial({map:t[i],normalMap:t[3],roughnessMap:t[4],roughness:1,metalness:0,envMapIntensity:.6})))};KF=skin(new THREE.MeshStandardMaterial({map:t[5],normalMap:t[6],roughnessMap:t[7],roughness:1,metalness:0,envMapIntensity:.7}))}
 // a customer: one skinned mesh on a ten-bone skeleton, posed by hand each frame
 const lp=(a,b,k)=>a+(b-a)*k;
 export function customer(i){const g=new THREE.Group,B={},L=CU.b.map(([n,p,at])=>{const b=new THREE.Bone;b.name=n;B[n]=b;b.userData.at=at;return b});CU.b.forEach(([n,p,at],k)=>{const q=p<0?[0,0,0]:CU.b[p][2];L[k].position.set(at[0]-q[0],at[1]-q[1],at[2]-q[2]);if(p>=0)L[p].add(L[k])});
