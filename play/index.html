@@ -1,17 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Nomz Delivery</title>
-<meta name="description" content="Deliver hot Persian food by scooter on the real Pleasant Valley Road in Chantilly, Virginia. Free 3D game by Nomz Kitchen, plays in your browser.">
-<meta property="og:type" content="website"><meta property="og:title" content="Nomz Delivery | Nomz Kitchen">
-<meta property="og:description" content="Deliver hot Persian food by scooter on the real Pleasant Valley Road in Chantilly, Virginia. Free 3D game by Nomz Kitchen, plays in your browser.">
-<!-- If the game lives at another address, change it in the next two lines -->
-<meta property="og:url" content="https://play.nomzkitchen.com/">
-<meta property="og:image" content="https://play.nomzkitchen.com/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#1a0c0a">
-<link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="site.webmanifest">
+<meta name="claude:search" content="A 3D open-world food delivery game for Nomz Kitchen, set in two real cities to choose from: Chantilly, Virginia, and Sari, Mazandaran, Iran, on real street data. The player rides a scooter from the Nomz truck and delivers hot Persian dishes to the used car dealers of Pleasant Valley Road, and discovers streets and landmarks. Realistic first and third person driving simulator, free roam map exploration.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&display=swap">
 <style>
-@font-face{font-family:Overpass;src:url(t/overpass.woff2) format('woff2');font-weight:100 900;font-display:swap}
 :root{--g:#8f1524;--w:#fff;--ink:#10201a;--y:#ffcf33;--pane:rgba(30,13,12,.8);color-scheme:dark;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#1a0c0a;color:var(--w);font:600 16px/1.35 Overpass,"Highway Gothic",Arial,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
@@ -42,6 +35,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #start>div{position:relative;width:min(1100px,100%);margin:auto auto 0;padding:24px calc(24px + var(--r)) calc(28px + var(--b)) calc(24px + var(--l))}
 h1{font-size:clamp(38px,8.5vw,76px);font-weight:900;line-height:.98;margin:0 0 12px;letter-spacing:-.015em}
 #lg{display:block;width:clamp(128px,24vh,210px);height:auto;margin:0 0 10px -8px}
+#city{display:flex;gap:10px;margin:0 0 16px;flex-wrap:wrap}#city button{background:#1a0c0acc;border:2px solid #ffffff66;border-radius:12px;padding:10px 16px 9px;text-align:left;min-width:150px;min-height:56px;line-height:1.2}#city button[aria-pressed=true]{background:#ffcf33;color:#2a0d08;border-color:#ffcf33}#city b{display:block;font-weight:800;font-size:18px}#city i{font-style:normal;font-family:Vazir,Tahoma,sans-serif}#city span{font-size:13px;font-weight:500;opacity:.85}
+.sari #start{background-image:url(sari/start.jpg)}.sari #street{background:#123f94;outline-color:#123f94;font-family:Vazir,Overpass,Tahoma,sans-serif;direction:rtl}.sari #toast b,.sari #side,.sari #job{font-family:Overpass,Vazir,Tahoma,sans-serif}
 #start p{max-width:560px;margin:0 0 18px;font-weight:400;font-size:17px}
 #go{background:var(--g);border:2px solid #fff;outline:4px solid var(--g);border-radius:9px;font-size:21px;font-weight:800;padding:13px 30px;min-width:220px}#go[disabled]{opacity:.85;cursor:progress}
 #bar{height:7px;width:min(560px,100%);background:#ffffff2b;border-radius:4px;margin:0 0 20px;overflow:hidden}#bar i{display:block;height:100%;width:2%;background:var(--y);transition:width .25s}
@@ -53,11 +48,11 @@ h1{font-size:clamp(38px,8.5vw,76px);font-weight:900;line-height:.98;margin:0 0 1
 #side .pl i{width:14px;height:14px;border-radius:50%;border:2px solid #fff;background:none}#side .pl.done i{background:#2fd07f}#side .pl small{font-weight:400;display:block;opacity:.8;font-size:13px}
 #cls{position:absolute;top:calc(20px + var(--t));right:calc(24px + var(--r));background:var(--g);border-radius:22px;height:44px;padding:0 20px;z-index:2}
 #src{font-weight:400;font-size:13px;opacity:.75;margin-top:18px}
-@media(max-width:760px){#toast{left:12px;transform:none;text-align:left;width:calc(100vw - 122px);top:calc(152px + var(--t))}#toast b{font-size:25px}#map{grid-template-columns:minmax(0,1fr);grid-template-rows:42% minmax(0,1fr)}#mm{width:112px;height:112px}#btns{top:calc(132px + var(--t))}#street{font-size:16px;max-width:calc(100vw - 160px)}#area{top:calc(56px + var(--t))}}
+@media(max-width:760px){#toast{left:12px;transform:none;text-align:left;width:calc(100vw - 122px);top:calc(214px + var(--t))}#toast b{font-size:25px}#map{grid-template-columns:minmax(0,1fr);grid-template-rows:42% minmax(0,1fr)}#mm{width:112px;height:112px}#btns{top:calc(132px + var(--t))}#street{font-size:16px;max-width:calc(100vw - 160px)}#area{top:calc(56px + var(--t))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(hover:none),(pointer:coarse){#act{bottom:calc(222px + var(--b));white-space:nowrap}}
 </style>
-<script type="importmap">{"imports":{"three":"./three.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 </head><body>
 <canvas id="c"></canvas>
 <div id="hud" class="hide">
@@ -72,8 +67,9 @@ h1{font-size:clamp(38px,8.5vw,76px);font-weight:900;line-height:.98;margin:0 0 1
 </div>
 <div id="start"><div>
   <img id="lg" src="t/nomz.webp" alt="Nomz Kitchen, Persian Food" width="640" height="601">
-  <h1>Chantilly by Scooter</h1>
-  <p>You're Kamran, delivering hot Persian food for Nomz Kitchen. Load three orders at the truck, then reach each car lot on the real Pleasant Valley Road while the ghormeh sabzi is still steaming.</p>
+  <div id="city" role="group" aria-label="Choose a city"><button data-c="chantilly"><b>Chantilly</b><span>Virginia, USA</span></button><button data-c="sari"><b>Sari <i lang="fa">ساری</i></b><span>Mazandaran, Iran</span></button></div>
+  <h1 id="h1">Chantilly by Scooter</h1>
+  <p id="blurb">You're Kamran, delivering hot Persian food for Nomz Kitchen. Load three orders at the truck, then reach each car lot on the real Pleasant Valley Road while the ghormeh sabzi is still steaming.</p>
   <div id="bar"><i></i></div>
   <button id="go" disabled>Loading map</button>
   <div id="keys"></div>
