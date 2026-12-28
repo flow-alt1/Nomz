@@ -2,7 +2,7 @@
 import * as SH from './shops.js';
 import * as THREE from 'three';
 import {U as FU,leafy} from './fx.js';
-import {SARI,F} from './city.js';
+import {SARI,SHAH,F} from './city.js';
 export let SX=null;
 export const SIZE=3960,N=361,CELL=11,TN=660,TC=6;
 export const rnd=(a,b=0)=>{let h=Math.imul(a|0,374761393)+Math.imul(b|0,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
@@ -17,7 +17,7 @@ export function flush(){const done=new Map;for(const t of pend.splice(0)){if(t.k
 let H;export let map,trees,cars,blds;
 export async function load(progress){
   const get=async(u,j)=>{const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const v=await r[j]();progress();return v};
-  if(SARI)SX=await import('./sari.js');
+  if(SARI)SX=await import(SHAH?'./shah.js':'./sari.js');
   const [m,g,b,far]=await Promise.all([get(F('map.json'),'json'),get(F('grids.json'),'json'),SARI?(progress(),[]):get('buildings.json','json'),img(F('t/far.jpg')).then(i=>(progress(),i))]);
   map=m;blds=b;if(SARI){await SX.fonts();H=SX.data(m,g);SX.heads();cars=new Uint16Array(bytes(g.cars).buffer);prepRoads();SX.link();return far}trees=bytes(g.trees);
   H=new Uint16Array(bytes(g.height).buffer);cars=new Uint16Array(bytes(g.cars).buffer);
@@ -79,26 +79,32 @@ const NT={value:null},GT={value:null};
 export const loadTex=(u,srgb=true,rep=true)=>new Promise((ok,no)=>new THREE.TextureLoader().load('t/'+u,t=>{if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;ok(t)},undefined,()=>no(Error(u))));
 export const detailImg=()=>NT.value?.image;
 export async function surfaces(){[NT.value,GT.value]=await Promise.all([loadTex('detail.png',false),loadTex('grass.jpg')])}
+// bare mountain sides seen from afar: gullies, strata and scree from noise, fading in where the photo-like ground picture runs out of detail
+const ROCK=`{float dd=distance(vW,cameraPosition);vec3 wn=normalize((vec4(normalize(vNormal),0.)*viewMatrix).xyz);float st=smoothstep(.012,.10,1.-wn.y);vec2 p=vW.xz;vec2 dn=normalize(wn.xz+vec2(1e-4)),q=vec2(dot(p,vec2(-dn.y,dn.x)),dot(p,dn));
+    float a=texture2D(nt,p*.0019).b,g1=texture2D(nt,p*.0125+vec2(vW.y*.004,0.)).b,g2=texture2D(nt,mat2(.8,.6,-.6,.8)*p*.041).b,g3=texture2D(nt,p*.17).r,sr=texture2D(nt,vec2((p.x*.6+p.y*.4)*.006,vW.y*.075+g1*.5)).b;
+    float rk=(1.-gn)*(.35+.65*st),h=g1*.50+g2*.34+g3*.16,cr=smoothstep(.30,.62,h);vec3 stone=mix(vec3(.135,.115,.098),vec3(.31,.265,.222),cr)*(.78+.44*sr);float k=(1.-gn)*(DETAILK);
+    c=mix(c,stone*(.75+.6*dot(c,vec3(.4))/.27*.5),k*rk);c*=mix(1.,.72+.62*h,k*.8);c=mix(c,c*vec3(1.09,.97,.86),k*smoothstep(.45,.7,a)*.6)*mix(1.,.80,k);
+    float bu=(1.-gn)*rk*(1.-smoothstep(1500.,4200.,dd));gK=(g1*1.3*(1.-smoothstep(900.,2600.,dd))+g2*.28*(1.-smoothstep(120.,380.,dd))+g3*.10*(1.-smoothstep(30.,110.,dd)))*bu*(DETAILB);}`;
 let lawnM;export function groundLawn(){if(!lawnM){const t=GT.value;lawnM=new THREE.MeshStandardMaterial({map:t,color:new THREE.Color(.36,.52,.42),roughness:1})}return lawnM}
 export function groundMat(o,detail,roof){
   const m=new THREE.MeshStandardMaterial({roughness:.93,metalness:0,envMapIntensity:.45,...o});
   m.onBeforeCompile=s=>{s.uniforms.nt=NT;s.uniforms.gt=GT;if(detail)Object.assign(s.uniforms,{nR:FU.nR,rT:FU.rT,rM:FU.rM,rP:FU.rP,rOn:FU.rOn,rt:FU.tm});
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform sampler2D nt,gt'+(detail?',nR,rT;uniform mat4 rM;uniform vec4 rP;uniform float rOn,rt':'')+';float gH=0.,gR=1.,gF=0.,gP=0.,gW=0.,gG=0.;vec2 gN=vec2(0.);').replace('#include <map_fragment>',`#include <map_fragment>
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform sampler2D nt,gt'+(detail?',nR,rT;uniform mat4 rM;uniform vec4 rP;uniform float rOn,rt':'')+';float gK=0.,gH=0.,gR=1.,gF=0.,gP=0.,gW=0.,gG=0.;vec2 gN=vec2(0.);').replace('#include <map_fragment>',`#include <map_fragment>
     {vec3 c=diffuseColor.rgb;float l=dot(c,vec3(.3,.6,.1));${roof?'c=mix(vec3(l),c,.8)*.8;':`
     float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),sat=(mx-mn)/(mx+.001);
-    ${detail?'':'c*=mix(1.,.36,(1.-smoothstep(.075,.16,sat))*smoothstep(.16,.24,l)*(1.-smoothstep(.62,.8,l)));'}
-    float gn=smoothstep(-.004,.02,c.g-c.b*1.12)*smoothstep(.0,.03,sat)*step(c.r,c.g*1.35);
+    ${detail||SHAH?'':'c*=mix(1.,.36,(1.-smoothstep(.075,.16,sat))*smoothstep(.16,.24,l)*(1.-smoothstep(.62,.8,l)));'}
+    float gn=smoothstep(-.004,.02,c.g-c.b*1.12)*smoothstep(.0,.03,sat)*${SHAH?'(1.-smoothstep(.96,1.10,c.r/(c.g+.0001)))':'step(c.r,c.g*1.35)'};float er=${SHAH?'smoothstep(.12,.30,sat)*(1.-gn)':'0.'};
     vec3 win=mix(vec3(l)*vec3(1.24,1.06,.62),c,.35);c=mix(c,win*.86,gn*${detail?'1.':'.85'});
-    c=mix(vec3(l),c,c.b>c.g*1.0?.2:1.02);
+    ${SHAH?'':'c=mix(vec3(l),c,c.b>c.g*1.0?.2:1.02);'}${SHAH&&!roof?(detail?ROCK.replace('DETAILK','er*.85').replace('DETAILB','er*.55'):ROCK.replace('DETAILK','1.').replace('DETAILB','1.')):''}
     ${detail?`float dd=distance(vW,cameraPosition),f=1.-smoothstep(18.,70.,dd),f2=1.-smoothstep(60.,130.,dd);
     vec2 p=vW.xz;vec4 a1=texture2D(nt,p*1.15),a2=texture2D(nt,mat2(.8,.6,-.6,.8)*p*.43),a3=texture2D(nt,p*.021+.3);
-    float as=a1.r-.5+(a2.r-.5)*.55;vec3 hard=mix(vec3(dot(c,vec3(.33))),c,.55)*vec3(1.01,1.,.97)*(1.+as*.95*f)*(.86+.28*a3.r)*mix(1.,.93+.14*a2.b,f2);
+    float as=a1.r-.5+(a2.r-.5)*.55;vec3 hard=mix(vec3(dot(c,vec3(.33))),c,mix(.55,1.,er))*vec3(1.01,1.,.97)*(1.+as*.95*f)*(.86+.28*a3.r)*mix(1.,.93+.14*a2.b,f2);
     vec3 g1=texture2D(gt,p*.43).rgb,g2=texture2D(gt,mat2(.6,.8,-.8,.6)*p*.127).rgb,gm=vec3(.33,.2325,.067);
     float lg=dot(c,vec3(.3,.6,.1));vec3 gr=mix(g1,g2,.45)/gm*mix(c,vec3(lg)*vec3(.93,1.1,.4),.7)*.95;gr=mix(c,gr,f2);
-    hard*=mix(1.,.5,smoothstep(.24,.6,lg));c=mix(hard,gr*1.05,gn);float wz=(1.-smoothstep(700.,900.,distance(p,vec2(1400.,720.))))*(1.-gn),wn=texture2D(nt,p*.0085+.17).b*.62+texture2D(nt,mat2(.8,.6,-.6,.8)*p*.031).b*.38,pd=smoothstep(.585,.625,wn+(as)*.02)*wz*f2;c*=mix(1.,.86,wz);c*=mix(1.,.62,pd);gH=mix(as*.0055,(a1.g-.5)*.05,gn)*f*(1.-pd);gF=f;gR=mix(mix(.86,.66,wz)-as*.35-.1*a3.b,1.,gn);gR=mix(gR,.06,pd);
+    hard*=mix(1.,.5,smoothstep(.24,.6,lg)*(1.-er));c=mix(hard,gr*1.05,gn);float wz=${SHAH?'0.':'(1.-smoothstep(700.,900.,distance(p,vec2(1400.,720.))))*(1.-gn)'},wn=texture2D(nt,p*.0085+.17).b*.62+texture2D(nt,mat2(.8,.6,-.6,.8)*p*.031).b*.38,pd=smoothstep(.585,.625,wn+(as)*.02)*wz*f2;c*=mix(1.,.86,wz);c*=mix(1.,.62,pd);gH=mix(as*.0055,(a1.g-.5)*.05,gn)*f*(1.-pd);gF=f;gR=mix(mix(.86,.66,wz)-as*.35-.1*a3.b,1.,gn);gR=mix(gR,.06,pd);
     // real asphalt relief: normals and roughness from the aggregate map at two scales, flat under water
-    float f3=1.-smoothstep(9.,38.,dd);vec3 r1=texture2D(nR,p*.83).rgb,r2=texture2D(nR,mat2(.6,.8,-.8,.6)*p*.29).rgb;gN=((r1.xy*2.-1.)*f3+(r2.xy*2.-1.)*.55*f)*(1.-gn)*(1.-pd);gR=mix(gR,clamp(gR+(r1.b-.80)*1.25*f3,.2,1.),(1.-gn)*(1.-pd));c*=mix(1.,.88+.15*r1.b,f3*(1.-gn)*(1.-pd));gP=pd;gW=wz*f2;gG=gn;`:''}`}
+    float f3=1.-smoothstep(9.,38.,dd);vec3 r1=texture2D(nR,p*.83).rgb,r2=texture2D(nR,mat2(.6,.8,-.8,.6)*p*.29).rgb;gN=((r1.xy*2.-1.)*f3+(r2.xy*2.-1.)*.55*f)*(1.-gn)*(1.-pd)*(1.-.72*er);gR=mix(gR,clamp(gR+(r1.b-.80)*1.25*f3,.2,1.),(1.-gn)*(1.-pd));c*=mix(1.,.88+.15*r1.b,f3*(1.-gn)*(1.-pd));gP=pd;gW=wz*f2;gG=gn;`:''}`}
     diffuseColor.rgb=max(c,0.);}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+(detail?'roughnessFactor=clamp(gR,.05,1.);':''));
     if(detail)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
     normal=normalize(normal+(viewMatrix*vec4(gN.x,0.,-gN.y,0.)).xyz*.44);
@@ -108,7 +114,7 @@ export function groundMat(o,detail,roof){
       vec3 V=normalize(cameraPosition-vW);float F=.05+.95*pow(1.-clamp(V.y,0.,1.),3.2);vec3 m=texture2D(rT,uv).rgb;if(gP<.9){float b=.012*(1.-gP);m=(m+texture2D(rT,uv+vec2(0.,b*2.)).rgb+texture2D(rT,uv-vec2(b*.6,b)).rgb+texture2D(rT,uv+vec2(b*.6,-b)).rgb)*.25;}
       m=(m.r>=0.&&m.g>=0.&&m.b>=0.)?min(m,vec3(9.)):vec3(0.);float a=F*e*mix(.16*gW*(1.-gG),.95,gP);outgoingLight=mix(outgoingLight-reflectedLight.indirectSpecular*gP*e*.9,m,a);}}}
     #include <opaque_fragment>`)};
-  m.customProgramCacheKey=()=>detail?'gd5':roof?'gr2':'gf2';return m}
+  if(SHAH&&!roof){const f0=m.onBeforeCompile;m.onBeforeCompile=s=>{f0(s);s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','#include <opaque_fragment>').replace(detail?'normal=normalize(normal+(viewMatrix*vec4(gN.x':'#include <normal_fragment_maps>',q=>'{vec3 sp=-vViewPosition,sx=dFdx(sp),sy=dFdy(sp);float hx=dFdx(gK),hy=dFdy(gK);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 g=sign(dt)*(hx*r1+hy*r2),nn=abs(dt)*normal-g;float q=dot(nn,nn);if(abs(gK)>.0005&&abs(dt)>1e-7&&q>1e-14){float lit=.62;\n#if NUM_DIR_LIGHTS>0\nlit*=smoothstep(.0,.30,dot(normal,directionalLights[0].direction));\n#endif\nnormal=normalize(mix(normal,nn*inversesqrt(q),lit));}}\n'+q)}}m.customProgramCacheKey=()=>(SHAH?'s':'')+(o.vertexColors?'v':'')+(detail?'gd5':roof?'gr2':'gf2');return m}
 let paD;function tileAlpha(i,x,z){if(!paD){const c=cv(i.width,i.height),q=c.getContext('2d',{willReadFrequently:true});q.drawImage(i,0,0);const d=q.getImageData(0,0,i.width,i.height).data;paD=new Uint8Array(i.width*i.height);for(let k=0;k<paD.length;k++)paD[k]=d[k*4+3]>127?1:0;paD.w=i.width}return paD[((z/SIZE*paD.w)|0)*paD.w+((x/SIZE*paD.w)|0)]}
 const paved0=i=>tileAlpha(i,1,1);
 export const paved=(x,z)=>paD&&tileAlpha(null,x,z);
@@ -117,7 +123,7 @@ export class Ground{
     this.scene=scene;this.q=q;this.ch=new Map;this.free=[];
     const t=new THREE.Texture(far);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;this.farTex=t;
     const fm=groundMat({map:t},false);for(let j=0;j<6;j++)for(let i=0;i<6;i++){const g=gridGeo(i*60,j*60,60),u=g.attributes.uv;for(let k=0;k<u.count;k++)u.setXY(k,(i+u.getX(k))/6,1-(j+1-u.getY(k))/6);{const m=new THREE.Mesh(g,fm);m.layers.set(1);scene.add(m)}}
-    const skirt=new THREE.Mesh(new THREE.RingGeometry(1,14000,48),new THREE.MeshStandardMaterial({color:SARI?0x4a5230:0x4a4632,roughness:1}));skirt.layers.set(1);skirt.rotation.x=-Math.PI/2;skirt.position.set(SIZE/2,66,SIZE/2);scene.add(skirt);
+    const skirt=new THREE.Mesh(new THREE.RingGeometry(1,14000,48),new THREE.MeshStandardMaterial({color:SHAH?0x6b5a46:SARI?0x4a5230:0x4a4632,roughness:1}));skirt.layers.set(1);skirt.rotation.x=-Math.PI/2;skirt.position.set(SIZE/2,SHAH?-420:66,SIZE/2);scene.add(skirt);
     for(const [k] of map.det)tile(k);tile('pave');this.tmp=cv(q.res,q.res);this.tmp2=cv(q.res,q.res);this.cars=null;
   }
   paint(ctx,cx,cz,res){
@@ -266,7 +272,7 @@ export function treePos(i,j,o){if(SARI)return SX.treePos(i,j,o);const t=treeAt(i
 // ---------- grass blades around the rider, only where the aerial shows green ground
 export class Grass{
   constructor(scene,far,n){this.n=n;const S=1980,c=cv(S,S),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(far,0,0,S,S);const d=x.getImageData(0,0,S,S).data,m=this.m=new Uint8Array(S*S);
-    x.fillStyle='#000';x.fillRect(0,0,S,S);x.scale(.5,.5);x.strokeStyle='#fff';x.fillStyle='#fff';for(const r of roads){x.lineWidth=r.w+(SARI&&r.cls==='A'?9:2.6);x.beginPath();r.p.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke()}if(SARI)SX.yards(x,()=>x.fill());for(const b of blds){x.beginPath();for(let i=0;i<b[3].length;i+=2)i?x.lineTo(b[3][i],b[3][i+1]):x.moveTo(b[3][i],b[3][i+1]);x.fill()}
+    x.fillStyle='#000';x.fillRect(0,0,S,S);x.scale(.5,.5);x.strokeStyle='#fff';x.fillStyle='#fff';for(const r of roads){x.lineWidth=r.w+(SARI&&r.cls==='A'?SHAH?6:9:SHAH?4.2:2.6);x.beginPath();r.p.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke()}if(SARI)SX.yards(x,()=>x.fill());for(const b of blds){x.beginPath();for(let i=0;i<b[3].length;i+=2)i?x.lineTo(b[3][i],b[3][i+1]):x.moveTo(b[3][i],b[3][i+1]);x.fill()}
     const e=x.getImageData(0,0,S,S).data;for(let i=0;i<S*S;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2];if(!e[i*4]&&g>b+9&&g>r-5&&r+g+b<450&&r+g+b>190)m[i]=1}
     const P=[],Nn=[],C=[];for(let k=0;k<16;k++){const a=rnd(k,1)*6.28,r=rnd(k,2)*.34,X=Math.cos(a)*r,Z=Math.sin(a)*r,h=.05+rnd(k,3)*.08,t=rnd(k,4)*6.28,w=.0065,l=.05;const cx=Math.cos(t),sz=Math.sin(t);for(const [u,y,q] of[[-w,0,.8],[w,0,.8],[0,h,1.25]]){P.push(X+cx*u+(y?sz*l:0),y,Z+sz*u+(y?cx*l:0));Nn.push(0,1,0);C.push(q,q,q)}}
     const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));this.i=new THREE.InstancedMesh(g,leafy(new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:1,envMapIntensity:.3}),.8),n);this.i.layers.set(1);this.i.frustumCulled=false;this.i.count=0;this.i.receiveShadow=true;this.i.setColorAt(0,new THREE.Color);scene.add(this.i)}

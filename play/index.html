@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Nomz Delivery</title>
-<meta name="claude:search" content="A 3D open-world food delivery game for Nomz Kitchen, set in two real cities to choose from: Chantilly, Virginia, and Sari, Mazandaran, Iran, on real street data. The player rides a scooter from the Nomz truck and delivers hot Persian dishes to the used car dealers of Pleasant Valley Road, and discovers streets and landmarks. Realistic first and third person driving simulator, free roam map exploration.">
+<meta name="claude:search" content="A 3D open-world food delivery game for Nomz Kitchen, set in three real towns to choose from: Chantilly, Virginia; Sari, Mazandaran; and Shahmirzad, Semnan, Iran, on real street data. The player rides a scooter from the Nomz truck and delivers hot Persian dishes to the used car dealers of Pleasant Valley Road, and discovers streets and landmarks. Realistic first and third person driving simulator, free roam map exploration.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&display=swap">
 <style>
@@ -36,7 +36,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 h1{font-size:clamp(38px,8.5vw,76px);font-weight:900;line-height:.98;margin:0 0 12px;letter-spacing:-.015em}
 #lg{display:block;width:clamp(128px,24vh,210px);height:auto;margin:0 0 10px -8px}
 #city{display:flex;gap:10px;margin:0 0 16px;flex-wrap:wrap}#city button{background:#1a0c0acc;border:2px solid #ffffff66;border-radius:12px;padding:10px 16px 9px;text-align:left;min-width:150px;min-height:56px;line-height:1.2}#city button[aria-pressed=true]{background:#ffcf33;color:#2a0d08;border-color:#ffcf33}#city b{display:block;font-weight:800;font-size:18px}#city i{font-style:normal;font-family:Vazir,Tahoma,sans-serif}#city span{font-size:13px;font-weight:500;opacity:.85}
-.sari #start{background-image:url(sari/start.jpg)}.sari #street{background:#123f94;outline-color:#123f94;font-family:Vazir,Overpass,Tahoma,sans-serif;direction:rtl}.sari #toast b,.sari #side,.sari #job{font-family:Overpass,Vazir,Tahoma,sans-serif}
+.sari #start{background-image:url(sari/start.jpg)}.shah #start{background-image:url(shahmirzad/start.jpg)}.sari #street{background:#123f94;outline-color:#123f94;font-family:Vazir,Overpass,Tahoma,sans-serif;direction:rtl}.sari #toast b,.sari #side,.sari #job{font-family:Overpass,Vazir,Tahoma,sans-serif}
 #start p{max-width:560px;margin:0 0 18px;font-weight:400;font-size:17px}
 #go{background:var(--g);border:2px solid #fff;outline:4px solid var(--g);border-radius:9px;font-size:21px;font-weight:800;padding:13px 30px;min-width:220px}#go[disabled]{opacity:.85;cursor:progress}
 #bar{height:7px;width:min(560px,100%);background:#ffffff2b;border-radius:4px;margin:0 0 20px;overflow:hidden}#bar i{display:block;height:100%;width:2%;background:var(--y);transition:width .25s}
@@ -67,7 +67,7 @@ h1{font-size:clamp(38px,8.5vw,76px);font-weight:900;line-height:.98;margin:0 0 1
 </div>
 <div id="start"><div>
   <img id="lg" src="t/nomz.webp" alt="Nomz Kitchen, Persian Food" width="640" height="601">
-  <div id="city" role="group" aria-label="Choose a city"><button data-c="chantilly"><b>Chantilly</b><span>Virginia, USA</span></button><button data-c="sari"><b>Sari <i lang="fa">ساری</i></b><span>Mazandaran, Iran</span></button></div>
+  <div id="city" role="group" aria-label="Choose a city"><button data-c="chantilly"><b>Chantilly</b><span>Virginia, USA</span></button><button data-c="sari"><b>Sari <i lang="fa">ساری</i></b><span>Mazandaran, Iran</span></button><button data-c="shahmirzad"><b>Shahmirzad <i lang="fa">شهمیرزاد</i></b><span>Semnan, Iran</span></button></div>
   <h1 id="h1">Chantilly by Scooter</h1>
   <p id="blurb">You're Kamran, delivering hot Persian food for Nomz Kitchen. Load three orders at the truck, then reach each car lot on the real Pleasant Valley Road while the ghormeh sabzi is still steaming.</p>
   <div id="bar"><i></i></div>
